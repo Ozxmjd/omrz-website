@@ -1,299 +1,67 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/png" sizes="32x32" href="images/oneplume-logo/favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="64x64" href="images/oneplume-logo/favicon-64.png" />
-  <link rel="apple-touch-icon" href="images/oneplume-logo/apple-touch-icon.png" />
-  <title>Contact · OnePlume</title>
-  <meta name="description" content="Neem contact op met OnePlume of start een gratis proefperiode. We helpen Nederlandse ondernemers graag verder." />
-  <link rel="canonical" href="https://oneplume.nl/contact.html" />
-  <meta property="og:site_name" content="OnePlume" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <style>
-    /* ===== Shared theme CSS ===== */
-    :root {
-      --bg: #0a0a0a;
-      --text: #ffffff;
-      --muted: #a0a0a0;
-      --pearl: #e8e8e8;
-      --card: rgba(255, 255, 255, .05);
-      --border: rgba(255, 255, 255, .1);
-      --border-strong: rgba(255, 255, 255, .18);
-      --radius: 18px;
-      --maxw: 1180px;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
-      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-    body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.6; font-size: 17px; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
-    a { color: inherit; text-decoration: none; }
-    .container { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: 24px; }
-
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1; padding: 14px 24px; border-radius: 10px; border: 1px solid transparent; cursor: pointer; white-space: nowrap; transition: transform .25s var(--ease), background .25s var(--ease), border-color .25s var(--ease), color .25s var(--ease), box-shadow .3s var(--ease); }
-    .btn-primary { background: #ffffff; color: #0a0a0a; }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(255,255,255,.18); }
-    .btn-ghost { background: transparent; color: var(--text); border-color: var(--border-strong); }
-    .btn-ghost:hover { transform: translateY(-2px); border-color: #fff; background: rgba(255,255,255,.06); }
-    .btn-outline { background: transparent; color: var(--text); border-color: var(--border-strong); }
-    .btn-outline:hover { background: #fff; color: #0a0a0a; border-color: #fff; }
-    .btn-block { width: 100%; }
-    .btn-lg { padding: 16px 28px; font-size: 16px; }
-
-    .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(10,10,10,.6); backdrop-filter: saturate(160%) blur(16px); -webkit-backdrop-filter: saturate(160%) blur(16px); border-bottom: 1px solid transparent; transition: border-color .3s var(--ease), background .3s var(--ease); }
-    .nav.scrolled { border-color: var(--border); background: rgba(10,10,10,.82); }
-    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 66px; }
-    .brand { font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: #fff; display: inline-flex; align-items: center; gap: 10px; }
-    .brand-logo { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: center; flex-shrink: 0; }
-    /* Woordmerk OnePlume: "One" normaal, "Plume" vet, in het lettertype van de site. */
-    .brand-word { letter-spacing: -.02em; } .brand-word .bw-one { font-weight: 400; } .brand-word .bw-plume { font-weight: 700; } .brand .brand-word span { color: inherit; }
-    /* Veer naast het woordmerk: wit op donker, zwart op licht. */
-    .brand-mark { height: 28px; width: auto; flex-shrink: 0; display: block; } .brand-mark-on-light { display: none; }
-    .nav-links { display: flex; gap: 30px; list-style: none; }
-    .nav-links a { font-size: 14.5px; font-weight: 500; color: var(--muted); transition: color .2s var(--ease); }
-    .nav-links a:hover, .nav-links a.active { color: #fff; }
-    .nav-right { display: flex; align-items: center; gap: 8px; }
-    .nav-login { font-size: 14.5px; font-weight: 500; color: var(--muted); padding: 0 6px; transition: color .2s var(--ease); }
-    .nav-login:hover { color: #fff; }
-    .nav-toggle { display: none; flex-direction: column; gap: 5px; background: none; border: 0; cursor: pointer; padding: 8px; }
-    .nav-toggle span { width: 22px; height: 2px; background: #fff; border-radius: 2px; }
-
-    .section { padding: 100px 0; position: relative; }
-    .section-head { text-align: center; max-width: 620px; margin: 0 auto 56px; }
-    .eyebrow { display: inline-block; font-size: 12.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--pearl); margin-bottom: 16px; }
-    .section-title { font-size: clamp(30px, 4.4vw, 44px); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
-    .section-sub { color: var(--muted); font-size: 18px; margin-top: 16px; }
-    .glass { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-
-    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
-    .reveal.in { opacity: 1; transform: none; }
-
-    .footer { border-top: 1px solid var(--border); padding: 54px 0 40px; }
-    .footer-top { display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between; margin-bottom: 40px; }
-    .footer-brand { max-width: 300px; }
-    .footer-brand .brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .footer-brand p { color: var(--muted); font-size: 15px; }
-    .footer-cols { display: flex; gap: 60px; flex-wrap: wrap; }
-    .footer-col h4 { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #6a6a6a; margin-bottom: 16px; }
-    .footer-col ul { list-style: none; display: grid; gap: 11px; }
-    .footer-col a { color: var(--muted); font-size: 15px; transition: color .2s var(--ease); }
-    .footer-col a:hover { color: #fff; }
-    .footer-bottom { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; padding-top: 28px; border-top: 1px solid var(--border); color: #6a6a6a; font-size: 14px; }
-
-    @media (max-width: 900px) {
-      .nav-links { display: none; }
-      .nav-toggle { display: flex; }
-      .nav-links.open { display: flex; position: absolute; top: 66px; left: 0; right: 0; flex-direction: column; gap: 4px; padding: 16px 24px 24px; background: rgba(10,10,10,.97); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
-      .nav-links.open a { padding: 12px 0; font-size: 17px; }
-      .section { padding: 78px 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .reveal { transition: none; opacity: 1; transform: none; }
-      html { scroll-behavior: auto; }
-    }
-
-    /* ===== Page-specific: Contact ===== */
-    .page-header { padding-top: 130px; padding-bottom: 20px; text-align: center; }
-    .page-header h1 { font-size: clamp(34px, 5.4vw, 56px); font-weight: 800; letter-spacing: -.03em; line-height: 1.08; margin-bottom: 18px; }
-    .page-header h1 .accent { color: var(--pearl); }
-    .page-header p { color: var(--muted); font-size: 18px; max-width: 620px; margin: 0 auto; }
-
-    .contact-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 40px; align-items: start; }
-
-    .contact-lead h2 { font-size: 28px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 8px; }
-    .contact-lead > p { color: var(--muted); margin-bottom: 22px; }
-
-    .contact-info-item { display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
-    .contact-info-item:last-of-type { border-bottom: 0; }
-    .ci-icon { flex: 0 0 auto; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid var(--border); color: var(--pearl); }
-    .ci-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-    .ci-label { font-size: 12.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #6a6a6a; margin-bottom: 2px; }
-    .ci-value { color: var(--text); font-weight: 500; transition: color .2s var(--ease); }
-    a.ci-value:hover { color: var(--pearl); }
-
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-    .card h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
-    .card p { color: var(--muted); margin: 0; }
-
-    .form-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 30px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-    .field { margin-bottom: 18px; }
-    .field label { display: block; font-size: 14px; font-weight: 600; color: #e4e4e7; margin-bottom: 8px; }
-    .field input, .field select, .field textarea {
-      width: 100%; font-family: inherit; font-size: 15px; color: #fff;
-      background: rgba(255,255,255,.03); border: 1px solid var(--border);
-      border-radius: 10px; padding: 13px 14px; transition: border-color .2s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease);
-    }
-    .field textarea { min-height: 130px; resize: vertical; }
-    .field input::placeholder, .field textarea::placeholder { color: #6a6a6a; }
-    .field select { appearance: none; -webkit-appearance: none; cursor: pointer;
-      background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a0a0a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-      background-repeat: no-repeat; background-position: right 14px center; padding-right: 40px;
-    }
-    .field select option { background: #141414; color: #fff; }
-    .field input:focus, .field select:focus, .field textarea:focus {
-      outline: none; border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.15); background: rgba(255,255,255,.05);
-    }
-    .form-success { display: none; margin-top: 16px; padding: 13px 16px; border-radius: 10px; font-size: 14.5px; font-weight: 500; color: #fff; background: rgba(255,255,255,.06); border: 1px solid var(--border-strong); }
-    .form-success.show { display: block; }
-
-    @media (max-width: 860px) {
-      .contact-grid { grid-template-columns: 1fr; gap: 28px; }
-    }
-    /* ---- Kleine telefoons: nav compact houden, merknaam niet laten afbreken ---- */
-    @media (max-width: 560px) {
-      .brand { white-space: nowrap; font-size: 18px; }
-      .brand-logo { width: 34px; height: 34px; }
-      .nav-right { gap: 6px; }
-      .nav-right .btn-outline, .nav-right .btn { padding: 10px 15px; font-size: 14px; }
-      .nav-login { padding: 0 2px; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact · OnePlume</title>
+<meta name="description" content="Neem contact op met OnePlume voor een stempelkaart, AI-agent of software op maat.">
+<link rel="canonical" href="https://oneplume.nl/contact.html">
+<link rel="alternate" hreflang="nl" href="https://oneplume.nl/contact.html">
+<link rel="alternate" hreflang="en" href="https://oneplume.nl/en/contact.html">
+<meta property="og:title" content="Contact · OnePlume">
+<meta property="og:description" content="Neem contact op met OnePlume voor een stempelkaart, AI-agent of software op maat.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oneplume.nl/contact.html">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" sizes="32x32" href="images/oneplume-logo/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="images/oneplume-logo/favicon-64.png">
+<link rel="apple-touch-icon" href="images/oneplume-logo/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-
-  <!-- ===== Navbar ===== -->
-  <header class="nav" id="nav">
-    <div class="container nav-inner">
-      <a href="index.html" class="brand"><img class="brand-mark brand-mark-on-dark" src="images/oneplume-logo/oneplume-mark-white.svg" alt="" width="17" height="28" /><img class="brand-mark brand-mark-on-light" src="images/oneplume-logo/oneplume-mark-black.svg" alt="" width="17" height="28" /><span class="brand-word"><span class="bw-one">One</span><span class="bw-plume">Plume</span></span></a>
-      <nav>
-        <ul class="nav-links" id="navLinks">
-          <li><a href="index.html#showcase">Producten</a></li>
-          <li><a href="stempelkaart.html">Stempelkaart</a></li>
-          <li><a href="index.html#prijzen">Prijzen</a></li>
-        </ul>
-      </nav>
-      <div class="nav-right">
-        <a href="login.html" class="nav-login">Inloggen</a>
-        <a href="aanmelden.html" class="btn btn-outline">Start gratis</a>
-        <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
-      </div>
+<a class="skip" href="#main">Naar de inhoud</a>
+<header class="hd" id="hd"><div class="wrap hd-in">
+  <a class="brand" href="./" aria-label="OnePlume home"><img src="images/oneplume-logo/oneplume-mark-black.svg" alt=""><span><b>One</b>Plume</span></a>
+  <nav class="nav" id="nav" aria-label="Menu"><a href="stempelkaart.html">Stempelkaart</a><a href="ai-agents.html">AI-agents</a><a href="maatwerk.html">Maatwerk</a><a href="werk.html">Werk</a><a href="over.html">Over</a><div class="nav-extra"><a class="btn btn-sm" href="contact.html">Neem contact op</a><a class="btn btn-sm btn-line" href="login.html">Inloggen</a></div></nav>
+  <div class="hd-right">
+    <a class="lang" href="en/contact.html" hreflang="en" aria-label="Switch to English">EN</a>
+    <a class="login" href="login.html">Inloggen</a>
+    <a class="btn btn-sm" href="contact.html">Neem contact op</a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</div></header>
+<main id="main">
+<section class="hero"><div class="wrap split" style="align-items:start">
+  <div><h1 class="h-l">Neem contact op.</h1><p class="lead">Vertel kort wat je zoekt. Je krijgt binnen één werkdag antwoord van een mens.</p>
+    <p style="margin-top:36px" class="muted">Liever direct mailen?<br><a href="mailto:info@oneplume.nl" style="font:600 22px var(--display);color:var(--ink)">info@oneplume.nl</a></p></div>
+  <form class="form card" id="contactForm" novalidate data-ok="Je mailprogramma opent nu met je bericht. Verstuur het daar om het af te ronden." data-err="Vul je naam, e-mail en bericht in.">
+    <fieldset style="border:0;padding:0;margin:0" class="field"><legend style="font-size:14px;font-weight:600;margin-bottom:8px">Waar gaat het over?</legend><div class="chips"><label><input type="checkbox" name="topic" value="stempelkaart" data-label="Stempelkaart"><span>Stempelkaart</span></label><label><input type="checkbox" name="topic" value="cadeaubonnen" data-label="Cadeaubonnen"><span>Cadeaubonnen</span></label><label><input type="checkbox" name="topic" value="agent" data-label="AI-agent"><span>AI-agent</span></label><label><input type="checkbox" name="topic" value="maatwerk" data-label="Website of software"><span>Website of software</span></label><label><input type="checkbox" name="topic" value="concept" data-label="Een concept"><span>Een concept</span></label><label><input type="checkbox" name="topic" value="anders" data-label="Iets anders"><span>Iets anders</span></label></div></fieldset>
+    <div class="grid-2" style="gap:16px">
+      <div class="field"><label for="cf-name">Naam</label><input id="cf-name" name="name" autocomplete="name" required></div>
+      <div class="field"><label for="cf-biz">Bedrijf</label><input id="cf-biz" name="business" autocomplete="organization"></div>
+      <div class="field"><label for="cf-email">E-mail</label><input id="cf-email" name="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="cf-phone">Telefoon (optioneel)</label><input id="cf-phone" name="phone" type="tel" autocomplete="tel"></div>
     </div>
-  </header>
-
-  <!-- ===== Page header ===== -->
-  <section class="page-header">
-    <div class="container">
-      <span class="eyebrow reveal">Contact</span>
-      <h1 class="reveal">Laten we <span class="accent">kennismaken</span></h1>
-      <p class="reveal">Vragen over onze producten of klaar om te starten? Vul het formulier in of neem direct contact op. We reageren meestal binnen één werkdag.</p>
-    </div>
-  </section>
-
-  <!-- ===== Contact grid ===== -->
-  <section class="section" style="padding-top:30px;" id="form">
-    <div class="container">
-      <div class="contact-grid">
-
-        <!-- Info -->
-        <div class="contact-lead reveal">
-          <h2>Direct contact</h2>
-          <p>Liever direct mailen? Je bereikt ons hier:</p>
-
-          <div class="contact-info-item">
-            <div class="ci-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
-            <div><div class="ci-label">E-mail</div><a class="ci-value" href="mailto:info@oneplume.nl">info@oneplume.nl</a></div>
-          </div>
-
-          <div class="card reveal" style="margin-top:30px;">
-            <h3>Liever een demo?</h3>
-            <p>Vraag in het formulier om een demo en we plannen vrijblijvend een moment in dat jou uitkomt.</p>
-          </div>
-        </div>
-
-        <!-- Formulier -->
-        <div class="form-card reveal">
-          <form id="contact-form" novalidate>
-            <div class="field">
-              <label for="naam">Naam *</label>
-              <input type="text" id="naam" name="naam" placeholder="Voor- en achternaam" required />
-            </div>
-            <div class="field">
-              <label for="bedrijf">Bedrijfsnaam</label>
-              <input type="text" id="bedrijf" name="bedrijf" placeholder="Naam van je zaak" />
-            </div>
-            <div class="field">
-              <label for="email">E-mailadres *</label>
-              <input type="email" id="email" name="email" placeholder="jij@bedrijf.nl" required />
-            </div>
-            <div class="field">
-              <label for="onderwerp">Ik heb interesse in</label>
-              <select id="onderwerp" name="onderwerp">
-                <option>Gratis proefperiode</option>
-                <option>Digitale Stempelkaart</option>
-                <option>Review Bot (binnenkort)</option>
-                <option>Premium-pakket</option>
-                <option>Een demo</option>
-                <option>Iets anders</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="bericht">Bericht</label>
-              <textarea id="bericht" name="bericht" placeholder="Vertel ons waar we je mee kunnen helpen…"></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary btn-block btn-lg">Verstuur bericht</button>
-            <div class="form-success" id="formSuccess">✓ Bedankt! Je bericht is verzonden. We nemen snel contact met je op.</div>
-          </form>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== Footer ===== -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-top">
-        <div class="footer-brand">
-          <a href="index.html" class="brand"><img class="brand-mark brand-mark-on-dark" src="images/oneplume-logo/oneplume-mark-white.svg" alt="" width="17" height="28" /><img class="brand-mark brand-mark-on-light" src="images/oneplume-logo/oneplume-mark-black.svg" alt="" width="17" height="28" /><span class="brand-word"><span class="bw-one">One</span><span class="bw-plume">Plume</span></span></a>
-          <p>Slimme digitale tools die Nederlandse ondernemers laten groeien.</p>
-        </div>
-        <div class="footer-cols">
-          <div class="footer-col"><h4>Producten</h4><ul><li><a href="index.html#coming-soon">Review Bot <span style="opacity:.6">· binnenkort</span></a></li><li><a href="stempelkaart.html">Digitale Stempelkaart</a></li><li><a href="index.html#prijzen">Prijzen</a></li></ul></div>
-          <div class="footer-col"><h4>Bedrijf</h4><ul><li><a href="index.html">Home</a></li><li><a href="contact.html">Contact</a></li><li><a href="mailto:info@oneplume.nl">info@oneplume.nl</a></li></ul></div>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <span>© <span id="year">2026</span> OnePlume · Alle rechten voorbehouden</span>
-        <div class="footer-legal" style="display:flex; gap:20px; flex-wrap:wrap; align-items:center;">
-          <a href="privacy.html">Privacybeleid</a>
-          <a href="voorwaarden.html">Algemene voorwaarden</a>
-          <a href="verwerkersovereenkomst.html">Verwerkersovereenkomst</a>
-          <a href="mailto:info@oneplume.nl">info@oneplume.nl</a>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <script>
-  (function () {
-    'use strict';
-    var nav = document.getElementById('nav');
-    function onScroll() { nav.classList.toggle('scrolled', window.scrollY > 8); }
-    onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
-    var toggle = document.getElementById('navToggle'), links = document.getElementById('navLinks');
-    toggle.addEventListener('click', function () { var open = links.classList.toggle('open'); toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); });
-    links.addEventListener('click', function (e) { if (e.target.tagName === 'A') { links.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); } });
-    var y = document.getElementById('year'); if (y) y.textContent = new Date().getFullYear();
-    var reveals = document.querySelectorAll('.reveal');
-    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { threshold: .12, rootMargin: '0px 0px -8% 0px' });
-      reveals.forEach(function (el) { io.observe(el); });
-    } else { reveals.forEach(function (el) { el.classList.add('in'); }); }
-    /* PAGE-SPECIFIC JS */
-    var form = document.getElementById('contact-form'), success = document.getElementById('formSuccess');
-    if (form) {
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        if (!form.checkValidity()) { form.reportValidity(); return; }
-        success.classList.add('show');
-        form.reset();
-      });
-    }
-  })();
-  </script>
+    <div class="field"><label for="cf-msg">Bericht</label><textarea id="cf-msg" name="message" required></textarea></div>
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="form-msg" id="formMsg" role="status" aria-live="polite"></div>
+    <button class="btn" type="submit">Verstuur bericht <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </form>
+</div></section>
+</main>
+<footer class="ft"><div class="wrap">
+  <div class="ft-grid">
+    <div><p class="ft-big">OnePlume</p><p class="muted" style="margin:0">Software voor ondernemers.</p>
+      <p style="margin:18px 0 0"><a href="mailto:info@oneplume.nl">info@oneplume.nl</a></p></div>
+    <div><h4>Producten</h4><ul><li><a href="stempelkaart.html">Stempelkaart &amp; cadeaubonnen</a></li><li><a href="ai-agents.html">AI-klantenservice</a></li><li><a href="maatwerk.html">Websites &amp; software</a></li></ul></div>
+    <div><h4>OnePlume</h4><ul><li><a href="werk.html">Werk</a></li><li><a href="over.html">Over OnePlume</a></li><li><a href="contact.html">Contact</a></li><li><a href="login.html">Inloggen</a></li></ul></div>
+    <div><h4>Juridisch</h4><ul><li><a href="privacy.html">Privacybeleid</a></li><li><a href="voorwaarden.html">Algemene voorwaarden</a></li><li><a href="verwerkersovereenkomst.html">Verwerkersovereenkomst</a></li></ul></div>
+  </div>
+  <div class="ft-bottom"><span>© 2026 OnePlume</span><span>KvK 91325692 · Haarlemmerstraat 168A, Leiden</span></div>
+</div></footer>
+<script src="js/site.js" defer></script>
 </body>
 </html>

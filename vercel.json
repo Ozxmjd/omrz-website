@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/pricing.html", "destination": "/stempelkaart.html#prijzen", "permanent": true },
+    { "source": "/review-bot.html", "destination": "/ai-agents.html", "permanent": true }
+  ]
+}

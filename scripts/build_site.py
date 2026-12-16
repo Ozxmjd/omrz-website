@@ -1,0 +1,639 @@
+#!/usr/bin/env python3
+"""Builds the OnePlume marketing pages (NL in the root, EN in /en/).
+
+Run:  python3 scripts/build_site.py
+It overwrites only the marketing pages listed in PAGES. The customer pages
+(login, aanmelden, dashboard, scan, abonnement, wachtwoord-reset, legal pages,
+omrz-hq panels) are never touched.
+"""
+import os
+from html import escape
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = "https://oneplume.nl"
+FONTS = ("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700"
+         "&family=Geist:wght@400;500;600&display=swap")
+
+ARROW = ('<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10m-4-4 4 4-4 4" '
+         'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+# page key -> file name (same in both languages)
+FILES = {"home": "index.html", "stamp": "stempelkaart.html", "agents": "ai-agents.html",
+         "custom": "maatwerk.html", "work": "werk.html", "about": "over.html", "contact": "contact.html"}
+
+T = {
+ "nl": {
+  "nav": [("stamp", "Stempelkaart"), ("agents", "AI-agents"), ("custom", "Maatwerk"), ("work", "Werk"), ("about", "Over")],
+  "login": "Inloggen", "cta": "Neem contact op", "menu": "Menu", "skip": "Naar de inhoud",
+  "switch": "EN", "switch_label": "Switch to English",
+  "ft_tag": "Software voor ondernemers.",
+  "ft_products": "Producten", "ft_company": "OnePlume", "ft_legal": "Juridisch",
+  "ft_links_company": [("work", "Werk"), ("about", "Over OnePlume"), ("contact", "Contact")],
+  "ft_legal_links": [("privacy.html", "Privacybeleid"), ("voorwaarden.html", "Algemene voorwaarden"),
+                     ("verwerkersovereenkomst.html", "Verwerkersovereenkomst")],
+  "ft_products_links": [("stamp", "Stempelkaart & cadeaubonnen"), ("agents", "AI-klantenservice"), ("custom", "Websites & software")],
+  "kvk": "KvK 91325692 · Haarlemmerstraat 168A, Leiden",
+ },
+ "en": {
+  "nav": [("stamp", "Stamp card"), ("agents", "AI agents"), ("custom", "Custom work"), ("work", "Work"), ("about", "About")],
+  "login": "Log in", "cta": "Get in touch", "menu": "Menu", "skip": "Skip to content",
+  "switch": "NL", "switch_label": "Naar Nederlands",
+  "ft_tag": "Software for business owners.",
+  "ft_products": "Products", "ft_company": "OnePlume", "ft_legal": "Legal (Dutch)",
+  "ft_links_company": [("work", "Work"), ("about", "About OnePlume"), ("contact", "Contact")],
+  "ft_legal_links": [("privacy.html", "Privacy policy"), ("voorwaarden.html", "Terms and conditions"),
+                     ("verwerkersovereenkomst.html", "Data processing agreement")],
+  "ft_products_links": [("stamp", "Stamp card & gift cards"), ("agents", "AI customer service"), ("custom", "Websites & software")],
+  "kvk": "Chamber of Commerce 91325692 · Haarlemmerstraat 168A, Leiden",
+ },
+}
+
+
+def href(lang, key, anchor=""):
+    """Link from a page in `lang` to page `key` in the same language."""
+    return FILES[key] + anchor
+
+
+def root(lang):
+    return "" if lang == "nl" else "../"
+
+
+# ---------------------------------------------------------------- mocks
+def pass_mock(name="Kofi", color="#1d3b2a", reward="Gratis cappuccino", done=6, total=10, lang="nl", new=True):
+    lbl_reward = "Beloning" if lang == "nl" else "Reward"
+    lbl_left = (f"Nog {total - done} stempels" if lang == "nl" else f"{total - done} stamps to go")
+    cells = []
+    for i in range(total):
+        if i < done - (1 if new else 0):
+            cells.append('<span class="stamp on">●</span>')
+        elif new and i == done - 1:
+            cells.append('<span class="stamp new">●</span>')
+        else:
+            cells.append('<span class="stamp"></span>')
+    return (f'<div class="pass" style="background:{color}" role="img" aria-label="{escape(name)} wallet pass">'
+            f'<div class="pass-top"><span class="pass-logo">{escape(name)}</span><span>{done}/{total}</span></div>'
+            f'<div class="pass-label">{lbl_reward}</div><div class="pass-reward">{escape(reward)}</div>'
+            f'<div class="stamps">{"".join(cells)}</div><div class="pass-qr"></div>'
+            f'<div class="pass-foot"><span>{lbl_left}</span><span>Apple · Google Wallet</span></div></div>')
+
+
+def gift_mock(lang):
+    lbl, sub, foot = ("Saldo", "Cadeaubon van Sanne", "Deels gebruikt") if lang == "nl" else ("Balance", "Gift card from Sanne", "Partly used")
+    amt = "€ 32,50" if lang == "nl" else "€32.50"
+    return (f'<div class="pass" style="background:#3b2430" role="img" aria-label="Lune gift card">'
+            f'<div class="pass-top"><span class="pass-logo">Lune</span><span>{sub}</span></div>'
+            f'<div class="pass-label">{lbl}</div><div class="pass-reward" style="font:700 38px var(--display);letter-spacing:-.03em">{amt}</div>'
+            f'<div class="pass-qr"></div><div class="pass-foot"><span>{foot}</span><span>Apple · Google Wallet</span></div></div>')
+
+
+def call_mock(lang, biz="Lune Studio", r=""):
+    if lang == "nl":
+        status, q, a, q2 = "In gesprek · 00:42", "Hebben jullie zaterdag nog plek voor gellak?", \
+            "Ja, zaterdag om 11:30 of 14:00. Zal ik 11:30 voor je vastzetten?", "Graag, 11:30."
+    else:
+        status, q, a, q2 = "On a call · 00:42", "Do you have time for a gel manicure on Saturday?", \
+            "Yes, Saturday at 11:30 or 14:00. Shall I book 11:30 for you?", "Yes please, 11:30."
+    bars = "".join("<i></i>" for _ in range(28))
+    return (f'<div class="call"><div class="call-head"><div class="call-av"><img src="{r}images/oneplume-logo/oneplume-mark-white.svg" alt=""></div>'
+            f'<div><div class="call-name">{escape(biz)} · AI</div><div class="call-status">{status}</div></div></div>'
+            f'<div class="wave" aria-hidden="true">{bars}</div>'
+            f'<div class="bubble me">{q}</div><div class="bubble">{a}</div><div class="bubble me">{q2}</div>'
+            f'<div class="call-lang"><span>NL</span><span>EN</span><span>DE</span><span>TR</span><span>AR</span></div></div>')
+
+
+def dash_mock(lang):
+    k = [("1.284", "Klanten" if lang == "nl" else "Customers"), ("312", "Stempels deze week" if lang == "nl" else "Stamps this week"),
+         ("€ 2.140", "Cadeaubonnen" if lang == "nl" else "Gift cards")]
+    kp = "".join(f'<div class="kpi"><b>{a}</b><small>{b}</small></div>' for a, b in k)
+    hs = [38, 52, 44, 61, 58, 72, 66, 80, 74, 92, 70, 86]
+    bars = "".join(f'<i class="{"neo" if i == 9 else ("hi" if i > 6 else "")}" style="height:{h}%"></i>' for i, h in enumerate(hs))
+    return (f'<div class="dash" role="img" aria-label="Dashboard"><div class="dash-bar"><i></i><i></i><i></i></div>'
+            f'<div class="dash-body"><div class="dash-side"><span></span><span></span><span></span><span></span><span></span></div>'
+            f'<div class="dash-main"><div class="kpis">{kp}</div><div class="bars">{bars}</div></div></div></div>')
+
+
+def site_img(name):
+    return os.path.exists(os.path.join(ROOT, "images", "site", name + ".jpg"))
+
+
+def case(lang, key, title, kind, tags, wide=False, r=""):
+    img = (f'<img src="{r}images/site/{key}.jpg" alt="" loading="lazy">' if site_img(key)
+           else f'<span class="ph">{escape(title)}</span>')
+    tag = "Concept" if lang == "nl" else "Concept"
+    return (f'<a class="case{" wide" if wide else ""}" href="{href(lang, "work", "#" + key)}">'
+            f'<div class="case-img">{img}</div>'
+            f'<div class="case-cap"><div><h3>{escape(title)}</h3><p>{escape(kind)} · {escape(tags)}</p></div>'
+            f'<span class="tagline">{tag}</span></div></a>')
+
+
+# ---------------------------------------------------------------- layout
+def page(lang, key, title, desc, body):
+    t = T[lang]
+    r = root(lang)
+    other = "en" if lang == "nl" else "nl"
+    other_href = ("en/" if lang == "nl" else "../") + FILES[key]
+    if key == "home":
+        other_href = "en/" if lang == "nl" else "../"
+    self_url = SITE + "/" + ("" if lang == "nl" else "en/") + ("" if key == "home" else FILES[key])
+    nl_url = SITE + "/" + ("" if key == "home" else FILES[key])
+    en_url = SITE + "/en/" + ("" if key == "home" else FILES[key])
+
+    nav = "".join(f'<a href="{href(lang, k)}"{" aria-current=\"page\"" if k == key else ""}>{escape(n)}</a>'
+                  for k, n in t["nav"])
+    nav += (f'<div class="nav-extra"><a class="btn btn-sm" href="{href(lang, "contact")}">{t["cta"]}</a>'
+            f'<a class="btn btn-sm btn-line" href="{r}login.html">{t["login"]}</a></div>')
+    home = "./" if lang == "nl" else "./"
+    header = f'''<a class="skip" href="#main">{t["skip"]}</a>
+<header class="hd" id="hd"><div class="wrap hd-in">
+  <a class="brand" href="{home}" aria-label="OnePlume home"><img src="{r}images/oneplume-logo/oneplume-mark-black.svg" alt=""><span><b>One</b>Plume</span></a>
+  <nav class="nav" id="nav" aria-label="{t["menu"]}">{nav}</nav>
+  <div class="hd-right">
+    <a class="lang" href="{other_href}" hreflang="{other}" aria-label="{t["switch_label"]}">{t["switch"]}</a>
+    <a class="login" href="{r}login.html">{t["login"]}</a>
+    <a class="btn btn-sm" href="{href(lang, "contact")}">{t["cta"]}</a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="{t["menu"]}"><span></span><span></span><span></span></button>
+  </div>
+</div></header>'''
+
+    pl = "".join(f'<li><a href="{href(lang, k)}">{escape(n)}</a></li>' for k, n in t["ft_products_links"])
+    cl = "".join(f'<li><a href="{href(lang, k)}">{escape(n)}</a></li>' for k, n in t["ft_links_company"])
+    ll = "".join(f'<li><a href="{r}{f}">{escape(n)}</a></li>' for f, n in t["ft_legal_links"])
+    footer = f'''<footer class="ft"><div class="wrap">
+  <div class="ft-grid">
+    <div><p class="ft-big">OnePlume</p><p class="muted" style="margin:0">{t["ft_tag"]}</p>
+      <p style="margin:18px 0 0"><a href="mailto:info@oneplume.nl">info@oneplume.nl</a></p></div>
+    <div><h4>{t["ft_products"]}</h4><ul>{pl}</ul></div>
+    <div><h4>{t["ft_company"]}</h4><ul>{cl}<li><a href="{r}login.html">{t["login"]}</a></li></ul></div>
+    <div><h4>{t["ft_legal"]}</h4><ul>{ll}</ul></div>
+  </div>
+  <div class="ft-bottom"><span>© 2026 OnePlume</span><span>{t["kvk"]}</span></div>
+</div></footer>'''
+
+    return f'''<!DOCTYPE html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(title)}</title>
+<meta name="description" content="{escape(desc)}">
+<link rel="canonical" href="{self_url}">
+<link rel="alternate" hreflang="nl" href="{nl_url}">
+<link rel="alternate" hreflang="en" href="{en_url}">
+<meta property="og:title" content="{escape(title)}">
+<meta property="og:description" content="{escape(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{self_url}">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" sizes="32x32" href="{r}images/oneplume-logo/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="{r}images/oneplume-logo/favicon-64.png">
+<link rel="apple-touch-icon" href="{r}images/oneplume-logo/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="{FONTS}" rel="stylesheet">
+<link rel="stylesheet" href="{r}css/site.css">
+</head>
+<body>
+{header}
+<main id="main">
+{body}
+</main>
+{footer}
+<script src="{r}js/site.js" defer></script>
+</body>
+</html>
+'''
+
+
+def cta_band(lang):
+    if lang == "nl":
+        h, p, b = "Laten we kennismaken.", "Vertel wat je zaak nodig heeft. Je krijgt binnen één werkdag antwoord.", "Neem contact op"
+    else:
+        h, p, b = "Let's talk.", "Tell us what your business needs. You'll hear back within one working day.", "Get in touch"
+    return (f'<section class="sec-tight"><div class="wrap"><div class="cta"><div><h2>{h}</h2><p>{p}</p></div>'
+            f'<a class="btn" href="{href(lang, "contact")}">{b} {ARROW}</a></div></div></section>')
+
+
+# ---------------------------------------------------------------- pages
+def home(lang):
+    r = root(lang)
+    if lang == "nl":
+        h1 = "De tools achter goede zaken."
+        lead = ("OnePlume bouwt digitale stempelkaarten, AI-medewerkers die de telefoon opnemen en websites en software op maat. "
+                "Voor cafés, salons, winkels en alles daartussen.")
+        b1, b2, note = "Neem contact op", "Bekijk het werk", "Uit Leiden, voor heel Nederland."
+        rows = [
+            ("stamp", "Stempelkaart", "Stempelkaart en cadeaubonnen in Apple en Google Wallet. Klanten sparen zonder app.", "Vanaf €34,99 p/m", pass_mock(lang=lang)),
+            ("agents", "AI-agents", "Een AI-medewerker die opneemt, vragen beantwoordt en afspraken inplant. Dag en nacht.", "Nieuw", call_mock(lang, r=r)),
+            ("custom", "Maatwerk", "Websites, dashboards en software, precies op maat van jouw zaak.", "Op aanvraag", dash_mock(lang)),
+        ]
+        sh_k, sh_h, sh_p = "Eén zaak, alles verbonden", "Zo werkt het samen bij Kofi.", \
+            "Kofi is een conceptkoffiebar die we hebben ontworpen om te laten zien hoe de tools samenwerken. Elke stempel, elke cadeaubon en elk gesprek komt uit in hetzelfde dashboard."
+        caps = [("Wallet-pas", "Stempel 6 van 10"), ("AI-medewerker", "Neemt op in vijf talen"), ("Dashboard", "Alles op één plek")]
+        wk_h, wk_p, wk_b = "Werk", "Conceptmerken die we hebben ontworpen om te laten zien wat we bouwen.", "Alle projecten"
+        pr_h, pr_p, pr_b = "Heldere prijzen.", "De stempelkaart begint bij €34,99 per maand en is maandelijks opzegbaar. Jaarlijks betalen bespaart tot 17%. Maatwerk en AI-agents prijzen we per project.", "Bekijk de pakketten"
+        cases = [("kofi", "Kofi", "Koffiebar", "Stempelkaart, website"), ("lune", "Lune Studio", "Nagelsalon", "AI-agent, cadeaubonnen")]
+    else:
+        h1 = "The tools behind good businesses."
+        lead = ("OnePlume builds digital stamp cards, AI staff that answer the phone, and custom websites and software. "
+                "For cafés, salons, shops and everything in between.")
+        b1, b2, note = "Get in touch", "See the work", "From Leiden, for all of the Netherlands."
+        rows = [
+            ("stamp", "Stamp card", "Stamp cards and gift cards in Apple and Google Wallet. Customers collect without an app.", "From €34.99 / month", pass_mock("Kofi", reward="Free cappuccino", lang=lang)),
+            ("agents", "AI agents", "AI staff that pick up, answer questions and book appointments. Day and night.", "New", call_mock(lang, r=r)),
+            ("custom", "Custom work", "Websites, dashboards and software, built around how your business works.", "On request", dash_mock(lang)),
+        ]
+        sh_k, sh_h, sh_p = "One business, everything connected", "How it fits together at Kofi.", \
+            "Kofi is a concept coffee bar we designed to show how the tools work together. Every stamp, gift card and call ends up in the same dashboard."
+        caps = [("Wallet pass", "Stamp 6 of 10"), ("AI staff", "Answers in five languages"), ("Dashboard", "Everything in one place")]
+        wk_h, wk_p, wk_b = "Work", "Concept brands we designed to show what we build.", "All projects"
+        pr_h, pr_p, pr_b = "Clear pricing.", "The stamp card starts at €34.99 a month and you can cancel monthly. Paying yearly saves up to 17%. Custom work and AI agents are priced per project.", "See the plans"
+        cases = [("kofi", "Kofi", "Coffee bar", "Stamp card, website"), ("lune", "Lune Studio", "Nail salon", "AI agent, gift cards")]
+
+    ix = "".join(
+        f'<a class="ix" href="{href(lang, k)}"><span class="ix-name">{n}</span>'
+        f'<span class="ix-meta"><p>{d}</p><span class="ix-tag">{tg}</span><span class="ix-arrow">{ARROW}</span></span>'
+        f'<span class="ix-peek" aria-hidden="true">{m}</span></a>' for k, n, d, tg, m in rows)
+
+    stage = (f'<figure class="panel"><div class="panel-center">{pass_mock(lang=lang) if lang=="nl" else pass_mock(reward="Free cappuccino", lang=lang)}</div><figcaption><b>{caps[0][0]}</b><span>{caps[0][1]}</span></figcaption></figure>'
+             f'<figure class="panel"><div class="panel-center">{call_mock(lang, "Kofi", r)}</div><figcaption><b>{caps[1][0]}</b><span>{caps[1][1]}</span></figcaption></figure>'
+             f'<figure class="panel"><div class="panel-center">{dash_mock(lang)}</div><figcaption><b>{caps[2][0]}</b><span>{caps[2][1]}</span></figcaption></figure>')
+    cs = "".join(case(lang, *c, r=r) for c in cases)
+
+    body = f'''<section class="hero"><div class="wrap">
+  <h1 class="h-xl">{h1}</h1>
+  <p class="lead">{lead}</p>
+  <div class="hero-row"><a class="btn" href="{href(lang, "contact")}">{b1} {ARROW}</a><a class="btn btn-line" href="{href(lang, "work")}">{b2}</a><span class="hero-note">{note}</span></div>
+</div></section>
+<section id="tools" class="sec-tight" style="padding-top:0"><div class="wrap"><div class="index">{ix}</div></div></section>
+<section id="showcase" class="sec"><div class="wrap">
+  <div class="sec-head split"><div><span class="kicker">{sh_k}</span><h2 class="h-l" style="margin-top:14px">{sh_h}</h2></div><p class="lead">{sh_p}</p></div>
+  <div class="stage">{stage}</div>
+</div></section>
+<section class="sec" style="padding-top:0"><div class="wrap">
+  <div class="sec-head split"><h2 class="h-l">{wk_h}</h2><p class="lead">{wk_p}</p></div>
+  <div class="work">{cs}</div>
+  <p style="margin-top:36px"><a class="btn btn-line" href="{href(lang, "work")}">{wk_b} {ARROW}</a></p>
+</div></section>
+<section id="prijzen" class="sec soft"><div class="wrap split">
+  <h2 class="h-l">{pr_h}</h2>
+  <div><p class="lead" style="margin-top:0">{pr_p}</p><p style="margin-top:26px"><a class="btn" href="{href(lang, "stamp", "#prijzen")}">{pr_b} {ARROW}</a></p></div>
+</div></section>
+{cta_band(lang)}'''
+    if lang == "nl":
+        return page(lang, "home", "OnePlume · Stempelkaarten, AI-agents en software voor ondernemers",
+                    "OnePlume bouwt digitale stempelkaarten en cadeaubonnen, AI-klantenservice en websites en software op maat voor ondernemers.", body)
+    return page(lang, "home", "OnePlume · Stamp cards, AI agents and software for businesses",
+                "OnePlume builds digital stamp cards and gift cards, AI customer service, and custom websites and software for businesses.", body)
+
+
+PLANS = {
+ "nl": [
+  ("basic", "Basic", "€34,99", "€349", "Altijd maandelijks opzegbaar", "€29,08 per maand · bespaar €71", "De digitale stempelkaart om klanten te binden.",
+   ["Digitale stempelkaart in Apple & Google Wallet", "Onbeperkt aantal klanten", "Eigen huisstijl & beloningen", "Dashboard & statistieken", "Meerdere vestigingen mogelijk"], False),
+  ("premium", "Premium", "€44,99", "€449", "Altijd maandelijks opzegbaar", "€37,42 per maand · bespaar €91", "Alles van Basic, met meer bereik en support.",
+   ["Alles van Basic", "Locatiemeldingen: klanten krijgen bericht als ze in de buurt zijn", "Klantinzichten: wie zijn je klanten", "E-mail naar je klanten vanuit je dashboard (4x per maand)", "Prioriteit support"], True),
+  ("premium_plus", "Premium Plus", "€59,99", "€599,88", "Altijd maandelijks opzegbaar", "€49,99 per maand · bespaar €120", "Alles van Premium, plus je eigen klantonderzoek.",
+   ["Alles van Premium", "E-mail naar je klanten vanuit je dashboard (12x per maand)", "Klantonderzoek: stel je eigen enquête samen", "Klanten vullen hem in bij het aanmaken van hun kaart", "Uitgebreide statistieken en inzichten"], False),
+ ],
+ "en": [
+  ("basic", "Basic", "€34.99", "€349", "Cancel any month", "€29.08 a month · save €71", "The digital stamp card that brings customers back.",
+   ["Digital stamp card in Apple & Google Wallet", "Unlimited customers", "Your own branding & rewards", "Dashboard & statistics", "Multiple locations possible"], False),
+  ("premium", "Premium", "€44.99", "€449", "Cancel any month", "€37.42 a month · save €91", "Everything in Basic, with more reach and support.",
+   ["Everything in Basic", "Location alerts: customers get a message when they're nearby", "Customer insights: who your customers are", "Email your customers from your dashboard (4x a month)", "Priority support"], True),
+  ("premium_plus", "Premium Plus", "€59.99", "€599.88", "Cancel any month", "€49.99 a month · save €120", "Everything in Premium, plus your own customer survey.",
+   ["Everything in Premium", "Email your customers from your dashboard (12x a month)", "Customer survey: build your own questionnaire", "Customers fill it in when they create their card", "Extended statistics and insights"], False),
+ ],
+}
+
+
+def plans_html(lang):
+    r = root(lang)
+    per_m, per_y = (" /maand", " /jaar") if lang == "nl" else (" /month", " /year")
+    choose = "Kies" if lang == "nl" else "Choose"
+    pop = "Populair" if lang == "nl" else "Popular"
+    out = []
+    for code, name, m, y, mnote, ynote, desc, feats, is_pop in PLANS[lang]:
+        lis = "".join(f"<li>{escape(f)}</li>" for f in feats)
+        out.append(f'''<article class="plan{" pop" if is_pop else ""}">
+  <div class="plan-top"><h3>{name}</h3>{f'<span class="pill">{pop}</span>' if is_pop else ""}</div>
+  <div><div class="price" data-m="{m}" data-y="{y}" data-mper="{per_m}" data-yper="{per_y}">{m}<small>{per_m}</small></div>
+  <div class="price-note" data-m="{escape(mnote)}" data-y="{escape(ynote)}">{escape(mnote)}</div></div>
+  <p class="muted" style="margin:0">{escape(desc)}</p>
+  <ul>{lis}</ul>
+  <a class="btn{"" if is_pop else " btn-line"}" href="{r}aanmelden.html?pakket={code}">{choose} {name}</a>
+</article>''')
+    if lang == "nl":
+        tog = '<div class="cycle" role="group" aria-label="Betaalperiode"><button type="button" data-cycle="monthly" aria-pressed="true">Maandelijks</button><button type="button" data-cycle="yearly" aria-pressed="false">Jaarlijks<small>tot 17% korting</small></button></div>'
+    else:
+        tog = '<div class="cycle" role="group" aria-label="Billing period"><button type="button" data-cycle="monthly" aria-pressed="true">Monthly</button><button type="button" data-cycle="yearly" aria-pressed="false">Yearly<small>save up to 17%</small></button></div>'
+    return tog + '<div class="plans">' + "".join(out) + "</div>"
+
+
+def stamp(lang):
+    r = root(lang)
+    if lang == "nl":
+        h1, lead = "Klanten komen vanzelf terug.", "De vertrouwde spaarkaart, maar dan in de Wallet op hun telefoon. Geen app, geen losse kaartjes. Ze scannen, sparen en komen weer langs."
+        b1, b2 = "Start met je stempelkaart", "Hoe het werkt"
+        steps_h = "Van ontwerp tot beloning."
+        steps = [("Ontwerp je kaart", "Upload je logo, kies kleuren, achtergrond, stempelvorm en je eigen beloning. In een paar klikken klaar."),
+                 ("Leg je QR-code neer", "Print je unieke QR-code en zet hem op de toonbank. Klanten scannen en hebben direct hun kaart."),
+                 ("Klanten sparen", "De kaart staat in Apple Wallet of Google Wallet. Altijd bij de hand, nooit meer kwijt."),
+                 ("Stempelen en belonen", "Je scant de klant en geeft een stempel. Kaart vol? Dan reik je de beloning uit. Alles wordt bijgehouden.")]
+        gift_k, gift_h, gift_p = "Nieuw in je dashboard", "Cadeaubonnen, net zo makkelijk.", \
+            "Verkoop digitale cadeaubonnen die in de Wallet staan, met het saldo altijd zichtbaar. Je scant ze af met dezelfde scanner als de stempelkaart, ook bij gedeeltelijk gebruik."
+        gifts = [("In de Wallet", "De bon staat in Apple of Google Wallet met het actuele saldo."),
+                 ("Mailen of doorsturen", "Wij mailen de bon naar de koper, of rechtstreeks naar wie hem krijgt."),
+                 ("Deels afschrijven", "Klanten besteden het saldo in meerdere bezoeken. Een vergissing draai je terug."),
+                 ("Overzicht en export", "Zie wat er verkocht en gebruikt is, en download het als CSV voor je boekhouding.")]
+        feat_h = "Wat er allemaal in zit."
+        feats = [("Volledig in je huisstijl", "", "Je logo, je kleuren, je beloning. De kaart past bij jouw zaak."),
+                 ("Locatiemeldingen", "Premium", "Klanten krijgen een melding als ze in de buurt van je zaak zijn."),
+                 ("Inzicht in je klanten", "", "Zie wie je vaste klanten zijn, hoeveel ze sparen en wanneer ze komen."),
+                 ("Meerdere vestigingen", "", "Beheer al je locaties vanuit één dashboard, met gedeelde of aparte kaarten."),
+                 ("Scanapp voor personeel", "", "Je team stempelt met een simpele scanapp op tablet of telefoon."),
+                 ("E-mail naar je klanten", "Premium", "Stuur je klanten een bericht, rechtstreeks vanuit je dashboard.")]
+        pr_h, pr_p = "Kies je pakket.", "Maandelijks opzegbaar. Jaarlijks betalen bespaart tot 17%."
+        title, desc = "Digitale stempelkaart en cadeaubonnen · OnePlume", "Digitale stempelkaart en cadeaubonnen in Apple en Google Wallet. Geen app nodig. Vanaf €34,99 per maand, maandelijks opzegbaar."
+        gm = gift_mock(lang)
+    else:
+        h1, lead = "Customers come back on their own.", "The familiar loyalty card, now in the Wallet on their phone. No app, no paper cards. They scan, collect and come back."
+        b1, b2 = "Start your stamp card", "How it works"
+        steps_h = "From design to reward."
+        steps = [("Design your card", "Upload your logo, pick colours, background, stamp shape and your own reward. Done in a few clicks."),
+                 ("Put out your QR code", "Print your unique QR code and place it on the counter. Customers scan and have their card right away."),
+                 ("Customers collect", "The card lives in Apple Wallet or Google Wallet. Always at hand, never lost."),
+                 ("Stamp and reward", "Scan the customer and add a stamp. Card full? Hand out the reward. Everything is tracked.")]
+        gift_k, gift_h, gift_p = "New in your dashboard", "Gift cards, just as easy.", \
+            "Sell digital gift cards that live in the Wallet, with the balance always visible. Redeem them with the same scanner as the stamp card, including partial use."
+        gifts = [("In the Wallet", "The card sits in Apple or Google Wallet with its current balance."),
+                 ("Email or forward", "We email the card to the buyer, or straight to the person receiving it."),
+                 ("Partial redemption", "Customers spend the balance over several visits. Mistakes can be reversed."),
+                 ("Overview and export", "See what was sold and used, and download it as CSV for your accounts.")]
+        feat_h = "What's included."
+        feats = [("Fully in your branding", "", "Your logo, your colours, your reward. The card fits your business."),
+                 ("Location alerts", "Premium", "Customers get a notification when they're near your shop."),
+                 ("Know your customers", "", "See who your regulars are, how much they collect and when they visit."),
+                 ("Multiple locations", "", "Manage every location from one dashboard, with shared or separate cards."),
+                 ("Scan app for staff", "", "Your team adds stamps with a simple scan app on tablet or phone."),
+                 ("Email your customers", "Premium", "Send your customers a message straight from your dashboard.")]
+        pr_h, pr_p = "Choose your plan.", "Cancel any month. Paying yearly saves up to 17%."
+        title, desc = "Digital stamp card and gift cards · OnePlume", "Digital stamp cards and gift cards in Apple and Google Wallet. No app needed. From €34.99 a month, cancel any month."
+        gm = gift_mock(lang)
+
+    st = "".join(f'<div class="card"><div class="step-n">{i}</div><h3>{a}</h3><p>{b}</p></div>' for i, (a, b) in enumerate(steps, 1))
+    gf = "".join(f'<div><h3>{a}</h3><p>{b}</p></div>' for a, b in gifts)
+    ft = "".join(f'<div><h3>{a}{f" <span class=\"pill\">{p}</span>" if p else ""}</h3><p>{b}</p></div>' for a, p, b in feats)
+    body = f'''<section class="hero"><div class="wrap split">
+  <div><h1 class="h-l">{h1}</h1><p class="lead">{lead}</p>
+  <div class="hero-row"><a class="btn" href="#prijzen">{b1} {ARROW}</a><a class="btn btn-line" href="#hoe">{b2}</a></div></div>
+  <figure class="panel" style="min-height:520px"><div class="panel-center">{pass_mock(lang=lang) if lang=="nl" else pass_mock(reward="Free cappuccino", lang=lang)}</div></figure>
+</div></section>
+<section id="hoe" class="sec" style="padding-top:clamp(40px,5vw,72px)"><div class="wrap">
+  <h2 class="h-m" style="margin-bottom:36px">{steps_h}</h2>
+  <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">{st}</div>
+</div></section>
+<section id="cadeaubonnen" class="sec soft"><div class="wrap split rev">
+  <figure class="panel" style="background:#fff"><div class="panel-center">{gm}</div></figure>
+  <div><span class="kicker">{gift_k}</span><h2 class="h-l" style="margin-top:14px">{gift_h}</h2><p class="lead">{gift_p}</p>
+  <div class="feat" style="grid-template-columns:1fr;margin-top:30px">{gf}</div></div>
+</div></section>
+<section class="sec"><div class="wrap"><h2 class="h-m" style="margin-bottom:30px">{feat_h}</h2><div class="feat">{ft}</div></div></section>
+<section id="prijzen" class="sec" style="padding-top:0"><div class="wrap">
+  <div class="sec-head split"><h2 class="h-l">{pr_h}</h2><p class="lead">{pr_p}</p></div>
+  {plans_html(lang)}
+</div></section>
+{cta_band(lang)}'''
+    return page(lang, "stamp", title, desc, body)
+
+
+def agents(lang):
+    r = root(lang)
+    if lang == "nl":
+        h1, lead = "Een medewerker die altijd opneemt.", ("Een AI-agent die je telefoon, chat en WhatsApp beantwoordt in de stem en toon van jouw zaak. "
+                   "Hij beantwoordt vragen, plant afspraken in en geeft door wat jij moet weten.")
+        b1, note = "Vraag een demo aan", "We bellen je terug met een demo voor jouw zaak."
+        what_h = "Wat de agent voor je doet."
+        what = [("Neemt op, dag en nacht", "Geen gemiste oproepen meer, ook niet tijdens drukte, na sluitingstijd of in het weekend."),
+                ("Plant afspraken in", "Kijkt in je agenda, stelt tijden voor en zet de afspraak vast."),
+                ("Kent je zaak", "Openingstijden, prijzen, menukaart of behandelingen. Hij weet wat jij hem leert."),
+                ("Spreekt je klant", "Nederlands, Engels en andere talen, in een stem die bij je merk past."),
+                ("Weet wanneer hij doorverbindt", "Bij klachten of lastige vragen stuurt hij het gesprek naar jou of je team."),
+                ("Jij houdt overzicht", "Elk gesprek staat met een korte samenvatting in je dashboard.")]
+        how_h = "Zo zetten we het op."
+        how = [("Kennismaking", "We lopen samen door de vragen die je elke dag krijgt."),
+               ("Inrichten", "We leren de agent je zaak, kiezen een stem en koppelen je agenda."),
+               ("Testen", "Je belt zelf met de agent en we schaven tot hij klinkt zoals jij wilt."),
+               ("Live", "Je zet je nummer door. Wij blijven meekijken en bijsturen.")]
+        fit_h = "Voor wie?"
+        fit = "Salons, restaurants, praktijken, garages, winkels en dienstverleners. Overal waar de telefoon gaat terwijl je met een klant bezig bent."
+        title, desc = "AI-klantenservice en stemagents · OnePlume", "Een AI-agent die je telefoon, chat en WhatsApp beantwoordt, afspraken inplant en vragen over je zaak beantwoordt. Vraag een demo aan."
+        pr = "De prijs hangt af van het aantal gesprekken en koppelingen. Je krijgt vooraf een vaste offerte."
+    else:
+        h1, lead = "Staff that always picks up.", ("An AI agent that answers your phone, chat and WhatsApp in the voice and tone of your business. "
+                   "It answers questions, books appointments and passes on what you need to know.")
+        b1, note = "Request a demo", "We'll call you back with a demo for your business."
+        what_h = "What the agent does for you."
+        what = [("Picks up, day and night", "No more missed calls, not during rush hour, after closing or at the weekend."),
+                ("Books appointments", "Checks your calendar, suggests times and confirms the booking."),
+                ("Knows your business", "Opening hours, prices, menu or treatments. It knows what you teach it."),
+                ("Speaks your customer's language", "Dutch, English and other languages, in a voice that fits your brand."),
+                ("Knows when to hand over", "Complaints or tricky questions go straight to you or your team."),
+                ("You stay in control", "Every conversation shows up in your dashboard with a short summary.")]
+        how_h = "How we set it up."
+        how = [("Intro call", "We go through the questions you get every day."),
+               ("Set-up", "We teach the agent your business, choose a voice and connect your calendar."),
+               ("Testing", "You call the agent yourself and we refine it until it sounds right."),
+               ("Live", "You forward your number. We keep monitoring and improving.")]
+        fit_h = "Who is it for?"
+        fit = "Salons, restaurants, clinics, garages, shops and service businesses. Anywhere the phone rings while you're busy with a customer."
+        title, desc = "AI customer service and voice agents · OnePlume", "An AI agent that answers your phone, chat and WhatsApp, books appointments and answers questions about your business. Request a demo."
+        pr = "Pricing depends on the number of conversations and integrations. You get a fixed quote up front."
+    wh = "".join(f'<div><h3>{a}</h3><p>{b}</p></div>' for a, b in what)
+    hw = "".join(f'<div class="card"><div class="step-n">{i}</div><h3>{a}</h3><p>{b}</p></div>' for i, (a, b) in enumerate(how, 1))
+    body = f'''<section class="hero"><div class="wrap split">
+  <div><h1 class="h-l">{h1}</h1><p class="lead">{lead}</p>
+  <div class="hero-row"><a class="btn" href="{href(lang, "contact", "?onderwerp=agent")}">{b1} {ARROW}</a></div><p class="muted" style="font-size:14px;margin-top:14px">{note}</p></div>
+  <figure class="panel" style="min-height:540px;background:var(--ink)"><div class="panel-center">{call_mock(lang, r=r)}</div></figure>
+</div></section>
+<section class="sec" style="padding-top:clamp(40px,5vw,72px)"><div class="wrap"><h2 class="h-m" style="margin-bottom:30px">{what_h}</h2><div class="feat">{wh}</div></div></section>
+<section class="sec soft"><div class="wrap"><h2 class="h-m" style="margin-bottom:36px">{how_h}</h2>
+  <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">{hw}</div></div></section>
+<section class="sec"><div class="wrap split"><h2 class="h-l">{fit_h}</h2><div><p class="lead" style="margin-top:0">{fit}</p><p class="muted">{pr}</p></div></div></section>
+{cta_band(lang)}'''
+    return page(lang, "agents", title, desc, body)
+
+
+def custom(lang):
+    if lang == "nl":
+        h1, lead = "Gebouwd rond hoe jij werkt.", "Websites, dashboards, koppelingen en software op maat. Voor zaken die meer nodig hebben dan een standaardpakket."
+        b1 = "Vraag een offerte aan"
+        items = [("Websites", "Snelle, verzorgde websites die passen bij je merk en goed vindbaar zijn. Voor websites werken we onder de naam PlumeStudio.", ("plumestudio.eu", "https://plumestudio.eu")),
+                 ("Dashboards", "Al je cijfers op één scherm: omzet, klanten, reserveringen of voorraad. Live en overzichtelijk.", None),
+                 ("Software op maat", "Interne tools, klantportalen en apps die precies doen wat jouw zaak nodig heeft.", None),
+                 ("Koppelingen en automatisering", "Systemen die met elkaar praten, zodat jij minder overtypt en minder mist.", None)]
+        how_h = "Zo werken we."
+        how = [("Kennismaking", "We horen wat je wilt bereiken en kijken mee naar hoe je nu werkt."),
+               ("Voorstel", "Je krijgt een helder plan met een vaste prijs en planning."),
+               ("Bouwen", "We bouwen in korte stappen en laten je tussendoor alles zien."),
+               ("Live en onderhoud", "We zetten het live en blijven beschikbaar voor updates en vragen.")]
+        title, desc = "Websites, software en dashboards op maat · OnePlume", "Websites, dashboards, koppelingen en software op maat voor ondernemers. Vaste prijs, heldere planning."
+    else:
+        h1, lead = "Built around how you work.", "Websites, dashboards, integrations and custom software. For businesses that need more than an off-the-shelf package."
+        b1 = "Request a quote"
+        items = [("Websites", "Fast, polished websites that fit your brand and are easy to find. Our website work runs under the name PlumeStudio.", ("plumestudio.eu", "https://plumestudio.eu")),
+                 ("Dashboards", "All your numbers on one screen: revenue, customers, bookings or stock. Live and clear.", None),
+                 ("Custom software", "Internal tools, customer portals and apps that do exactly what your business needs.", None),
+                 ("Integrations and automation", "Systems that talk to each other, so you retype less and miss less.", None)]
+        how_h = "How we work."
+        how = [("Intro", "We listen to what you want to achieve and look at how you work today."),
+               ("Proposal", "You get a clear plan with a fixed price and timeline."),
+               ("Build", "We build in short steps and show you everything along the way."),
+               ("Live and support", "We launch it and stay available for updates and questions.")]
+        title, desc = "Custom websites, software and dashboards · OnePlume", "Custom websites, dashboards, integrations and software for businesses. Fixed price, clear timeline."
+    it = "".join(f'<div><h3>{a}</h3><p>{b}</p>{f"<p><a href=\"{l[1]}\" rel=\"noopener\">{l[0]} ↗</a></p>" if l else ""}</div>' for a, b, l in items)
+    hw = "".join(f'<div class="card"><div class="step-n">{i}</div><h3>{a}</h3><p>{b}</p></div>' for i, (a, b) in enumerate(how, 1))
+    body = f'''<section class="hero"><div class="wrap split">
+  <div><h1 class="h-l">{h1}</h1><p class="lead">{lead}</p>
+  <div class="hero-row"><a class="btn" href="{href(lang, "contact", "?onderwerp=maatwerk")}">{b1} {ARROW}</a></div></div>
+  <figure class="panel" style="min-height:480px"><div class="panel-center">{dash_mock(lang)}</div></figure>
+</div></section>
+<section class="sec" style="padding-top:clamp(40px,5vw,72px)"><div class="wrap"><div class="feat">{it}</div></div></section>
+<section class="sec soft"><div class="wrap"><h2 class="h-m" style="margin-bottom:36px">{how_h}</h2>
+  <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">{hw}</div></div></section>
+{cta_band(lang)}'''
+    return page(lang, "custom", title, desc, body)
+
+
+WORK = {
+ "nl": [
+  ("kofi", "Kofi", "Koffiebar", "Stempelkaart, website", "Een specialty koffiebar met een rustige, Scandinavische uitstraling. Vaste gasten sparen voor hun tiende koffie in de Wallet en de website laat de kaart en de bonen zien.", True),
+  ("lune", "Lune Studio", "Nagelsalon", "AI-agent, cadeaubonnen", "Een nagelsalon waar de AI-agent de telefoon opneemt en afspraken inplant terwijl de stylisten werken. Cadeaubonnen verkopen het hele jaar, niet alleen rond de feestdagen.", False),
+  ("noor", "Noor", "Kledingmerk", "Website, dashboard", "Een klein kledingmerk met een webshop en een dashboard dat voorraad, bestellingen en retouren op één plek laat zien.", False),
+  ("brood", "Korst", "Bakkerij", "Stempelkaart, AI-agent", "Een buurtbakker met een stempelkaart voor het ontbijtbroodje en een agent die bestellingen voor taarten en grote orders aanneemt.", True),
+ ],
+ "en": [
+  ("kofi", "Kofi", "Coffee bar", "Stamp card, website", "A specialty coffee bar with a calm, Scandinavian feel. Regulars collect towards their tenth coffee in the Wallet, and the website shows off the card and the beans.", True),
+  ("lune", "Lune Studio", "Nail salon", "AI agent, gift cards", "A nail salon where the AI agent answers the phone and books appointments while the stylists work. Gift cards sell all year, not just around the holidays.", False),
+  ("noor", "Noor", "Fashion label", "Website, dashboard", "A small fashion label with an online shop and a dashboard that shows stock, orders and returns in one place.", False),
+  ("brood", "Korst", "Bakery", "Stamp card, AI agent", "A neighbourhood bakery with a stamp card for the breakfast roll and an agent that takes cake and large orders.", True),
+ ],
+}
+
+
+def work(lang):
+    r = root(lang)
+    if lang == "nl":
+        h1, lead = "Werk.", "Deze merken bestaan niet. We hebben ze met AI ontworpen om te laten zien hoe onze tools eruitzien en samenwerken in een echte zaak. Wil je zien wat we voor jouw zaak kunnen maken? We maken graag een concept."
+        b1 = "Vraag een concept aan"
+    else:
+        h1, lead = "Work.", "These brands don't exist. We designed them with AI to show how our tools look and work together in a real business. Want to see what we could make for yours? We're happy to make a concept."
+        b1 = "Request a concept"
+    blocks = []
+    colors = {"kofi": "#1d3b2a", "lune": "#3b2430", "noor": "#2a2a2e", "brood": "#6b3a1c"}
+    rewards = {"kofi": ("Gratis cappuccino", "Free cappuccino"), "lune": ("Gratis nail art", "Free nail art"),
+               "noor": ("10% korting", "10% off"), "brood": ("Gratis croissant", "Free croissant")}
+    for key, name, kind, tags, text, wide in WORK[lang]:
+        img = (f'<img src="{r}images/site/{key}.jpg" alt="" loading="lazy">' if site_img(key) else f'<span class="ph">{escape(name)}</span>')
+        mock = pass_mock(name, colors[key], rewards[key][0 if lang == "nl" else 1], 6, 10, lang, False)
+        blocks.append(f'''<article id="{key}" class="sec-tight" style="scroll-margin-top:90px"><div class="case-img" style="aspect-ratio:21/9">{img}</div>
+  <div class="split" style="margin-top:28px;align-items:start">
+    <div><div class="case-cap" style="padding:0"><div><h2 class="h-m">{escape(name)}</h2><p>{escape(kind)} · {escape(tags)}</p></div><span class="tagline">Concept</span></div>
+    <p class="lead">{escape(text)}</p></div>
+    <figure class="panel" style="min-height:360px"><div class="panel-center">{mock}</div></figure>
+  </div></article><hr class="rule">''')
+    body = f'''<section class="hero"><div class="wrap"><h1 class="h-xl">{h1}</h1><p class="lead">{lead}</p></div></section>
+<section style="padding-bottom:40px"><div class="wrap"><hr class="rule">{"".join(blocks)}
+<p style="margin-top:40px"><a class="btn" href="{href(lang, "contact", "?onderwerp=concept")}">{b1} {ARROW}</a></p></div></section>
+{cta_band(lang)}'''
+    t = "Werk · OnePlume" if lang == "nl" else "Work · OnePlume"
+    d = ("Conceptmerken die laten zien hoe de stempelkaart, AI-agents en maatwerk van OnePlume samenwerken." if lang == "nl"
+         else "Concept brands that show how OnePlume's stamp card, AI agents and custom work fit together.")
+    return page(lang, "work", t, d, body)
+
+
+def about(lang):
+    if lang == "nl":
+        h1 = "Software voor de zaak om de hoek."
+        p1 = ("OnePlume is opgericht door Omar Mojadidi in Leiden. Het begon met een digitale stempelkaart voor cafés en winkels, "
+              "en groeide uit tot een kleine studio die alles bouwt wat een ondernemer nodig heeft om klanten te binden en tijd te besparen.")
+        p2 = ("We werken vanuit één idee: goede software moet voelen alsof hij voor jouw zaak is gemaakt. "
+              "Daarom houden we het persoonlijk, bouwen we in korte stappen en blijven we bereikbaar als het eenmaal draait.")
+        vals = [("Persoonlijk", "Je spreekt de mensen die het bouwen, niet een helpdesk."),
+                ("Helder", "Vaste prijzen, duidelijke afspraken, geen kleine lettertjes."),
+                ("Zorgvuldig", "Je gegevens en die van je klanten blijven veilig en in Europa.")]
+        title, desc = "Over OnePlume", "OnePlume is een softwarestudio uit Leiden die stempelkaarten, AI-agents en maatwerk bouwt voor ondernemers."
+    else:
+        h1 = "Software for the business around the corner."
+        p1 = ("OnePlume was founded by Omar Mojadidi in Leiden. It started with a digital stamp card for cafés and shops, "
+              "and grew into a small studio that builds what business owners need to keep customers and save time.")
+        p2 = ("We work from one idea: good software should feel like it was made for your business. "
+              "So we keep it personal, build in short steps and stay reachable once it's running.")
+        vals = [("Personal", "You talk to the people who build it, not a helpdesk."),
+                ("Clear", "Fixed prices, clear agreements, no small print."),
+                ("Careful", "Your data and your customers' data stay safe and in Europe.")]
+        title, desc = "About OnePlume", "OnePlume is a software studio from Leiden building stamp cards, AI agents and custom work for businesses."
+    v = "".join(f'<div class="card"><h3>{a}</h3><p>{b}</p></div>' for a, b in vals)
+    body = f'''<section class="hero"><div class="wrap"><h1 class="h-xl" style="max-width:16ch">{h1}</h1></div></section>
+<section class="sec-tight" style="padding-top:0"><div class="wrap split" style="align-items:start">
+  <p class="lead" style="margin:0;color:var(--ink)">{p1}</p><p class="lead" style="margin:0">{p2}</p>
+</div></section>
+<section class="sec"><div class="wrap"><div class="grid-3">{v}</div></div></section>
+{cta_band(lang)}'''
+    return page(lang, "about", title, desc, body)
+
+
+def contact(lang):
+    if lang == "nl":
+        h1, lead = "Neem contact op.", "Vertel kort wat je zoekt. Je krijgt binnen één werkdag antwoord van een mens."
+        L = dict(topic="Waar gaat het over?", name="Naam", biz="Bedrijf", email="E-mail", phone="Telefoon (optioneel)",
+                 msg="Bericht", send="Verstuur bericht", direct="Liever direct mailen?",
+                 ok="Je mailprogramma opent nu met je bericht. Verstuur het daar om het af te ronden.",
+                 err="Vul je naam, e-mail en bericht in.")
+        topics = [("stempelkaart", "Stempelkaart"), ("cadeaubonnen", "Cadeaubonnen"), ("agent", "AI-agent"),
+                  ("maatwerk", "Website of software"), ("concept", "Een concept"), ("anders", "Iets anders")]
+        title, desc = "Contact · OnePlume", "Neem contact op met OnePlume voor een stempelkaart, AI-agent of software op maat."
+    else:
+        h1, lead = "Get in touch.", "Tell us briefly what you're looking for. A person will reply within one working day."
+        L = dict(topic="What is it about?", name="Name", biz="Business", email="Email", phone="Phone (optional)",
+                 msg="Message", send="Send message", direct="Prefer to email directly?",
+                 ok="Your email app is opening with your message. Send it there to finish.",
+                 err="Please fill in your name, email and message.")
+        topics = [("stempelkaart", "Stamp card"), ("cadeaubonnen", "Gift cards"), ("agent", "AI agent"),
+                  ("maatwerk", "Website or software"), ("concept", "A concept"), ("anders", "Something else")]
+        title, desc = "Contact · OnePlume", "Contact OnePlume about a stamp card, an AI agent or custom software."
+    chips = "".join(f'<label><input type="checkbox" name="topic" value="{v}" data-label="{escape(n)}"><span>{escape(n)}</span></label>' for v, n in topics)
+    body = f'''<section class="hero"><div class="wrap split" style="align-items:start">
+  <div><h1 class="h-l">{h1}</h1><p class="lead">{lead}</p>
+    <p style="margin-top:36px" class="muted">{L["direct"]}<br><a href="mailto:info@oneplume.nl" style="font:600 22px var(--display);color:var(--ink)">info@oneplume.nl</a></p></div>
+  <form class="form card" id="contactForm" novalidate data-ok="{escape(L["ok"])}" data-err="{escape(L["err"])}">
+    <fieldset style="border:0;padding:0;margin:0" class="field"><legend style="font-size:14px;font-weight:600;margin-bottom:8px">{L["topic"]}</legend><div class="chips">{chips}</div></fieldset>
+    <div class="grid-2" style="gap:16px">
+      <div class="field"><label for="cf-name">{L["name"]}</label><input id="cf-name" name="name" autocomplete="name" required></div>
+      <div class="field"><label for="cf-biz">{L["biz"]}</label><input id="cf-biz" name="business" autocomplete="organization"></div>
+      <div class="field"><label for="cf-email">{L["email"]}</label><input id="cf-email" name="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="cf-phone">{L["phone"]}</label><input id="cf-phone" name="phone" type="tel" autocomplete="tel"></div>
+    </div>
+    <div class="field"><label for="cf-msg">{L["msg"]}</label><textarea id="cf-msg" name="message" required></textarea></div>
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="form-msg" id="formMsg" role="status" aria-live="polite"></div>
+    <button class="btn" type="submit">{L["send"]} {ARROW}</button>
+  </form>
+</div></section>'''
+    return page(lang, "contact", title, desc, body)
+
+
+BUILDERS = {"home": home, "stamp": stamp, "agents": agents, "custom": custom, "work": work, "about": about, "contact": contact}
+
+
+def main():
+    os.makedirs(os.path.join(ROOT, "en"), exist_ok=True)
+    for lang in ("nl", "en"):
+        for key, fn in BUILDERS.items():
+            out = os.path.join(ROOT, FILES[key] if lang == "nl" else os.path.join("en", FILES[key]))
+            with open(out, "w", encoding="utf-8") as f:
+                f.write(fn(lang))
+            print("wrote", os.path.relpath(out, ROOT))
+
+
+if __name__ == "__main__":
+    main()
