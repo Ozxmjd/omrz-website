@@ -303,6 +303,7 @@
   function fitMocks() {
     hero.querySelectorAll('.tl-mock').forEach(function (m) {
       var c = m.firstElementChild; if (!c) return;
+      c.style.left = '50%'; c.style.top = '50%';
       c.style.transform = 'translate(-50%, -50%)';
       var k = Math.min(m.clientWidth * .86 / c.offsetWidth, m.clientHeight * .9 / c.offsetHeight, 1);
       c.style.transform = 'translate(-50%, -50%) scale(' + k.toFixed(3) + ')';

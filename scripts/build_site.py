@@ -326,21 +326,35 @@ def showreel(lang, r):
     data["sect"] = {"any": "elke zaak" if lang == "nl" else "every business", **sect}
     nl = lang == "nl"
     T = [  # key, image, services, sectors, default-for-services, link, name, desc
-     ("suki", "suki-cup.jpg", "loyalty gift", "cafes matcha", "loyalty gift", href(lang, "work", "#suki"), "Suki Matcha Club",
-      SLIDES["suki"]["desc"][lang]),
+     ("sukicup", "suki-cup.jpg", "loyalty gift", "cafes matcha", "", href(lang, "work", "#suki"), "Suki Matcha Club", SLIDES["suki"]["desc"][lang]),
+     ("sukifield", "suki-field.jpg", "", "", "", href(lang, "work", "#suki"), "Suki Matcha Club",
+      "Matcha met een eigen verhaal, van het theeveld tot de stempelkaart." if nl else "Matcha with its own story, from the tea field to the stamp card."),
+     ("casapass", "casa-pass.jpg", "loyalty gift", "delis", "", href(lang, "work", "#casa"), "Casa di David", SLIDES["casa"]["desc"][lang]),
+     ("exctea", "exc-teapot.jpg", "loyalty gift", "thee", "", href(lang, "work", "#exc"), "EXCLUSIVITHEE", SLIDES["exc"]["desc"][lang]),
      ("arland", "web-arland.jpg", "web shop", "bouw", "web shop", href(lang, "custom"), "Arland Group", WEB_WORK["bouw"]["desc"][lang]),
-     ("casa", "casa-pass.jpg", "loyalty gift", "delis", "", href(lang, "work", "#casa"), "Casa di David", SLIDES["casa"]["desc"][lang]),
-     ("exc", "exc-teapot.jpg", "loyalty gift", "thee", "", href(lang, "work", "#exc"), "EXCLUSIVITHEE", SLIDES["exc"]["desc"][lang]),
      ("call", None, "ai voice", "", "ai voice", href(lang, "agents"), "AI-medewerker" if nl else "AI staff",
       "Neemt de telefoon op, beantwoordt vragen en plant afspraken in. Dag en nacht." if nl else "Answers the phone, handles questions and books appointments. Day and night."),
+     ("pass", "WALLET", "loyalty gift", "", "loyalty gift", href(lang, "stamp"), "Stempelkaart" if nl else "Stamp card",
+      "Een digitale stempelkaart in Apple en Google Wallet, in de eigen stijl van elke zaak. Vanaf €34,99 per maand." if nl else
+      "A digital stamp card in Apple and Google Wallet, in each business's own style. From €34.99 a month."),
+     ("sukibar", "suki-bar.jpg", "", "", "", href(lang, "work", "#suki"), "Suki Matcha Club",
+      "De matchabar, waar vaste gasten bij elk bezoek een stempel sparen." if nl else "The bar where regulars collect their stamps."),
      ("vdberg", "web-vdberg.jpg", "web shop", "advocaten", "", href(lang, "custom"), "Van der Berg Advocaten", WEB_WORK["advocaten"]["desc"][lang]),
-     ("portal", "software-portal.jpg", "software", "", "software", href(lang, "custom"), SERVICE_SHOT["software"]["name"][lang], SERVICE_SHOT["software"]["desc"][lang]),
-     ("dash", "dash-helder.jpg", "dash auto", "", "dash auto", href(lang, "custom"), SERVICE_SHOT["dash"]["name"][lang], SERVICE_SHOT["dash"]["desc"][lang]),
+     ("casafoc", "casa-focaccia.jpg", "", "", "", href(lang, "work", "#casa"), "Casa di David",
+      "Tien stempels, één gratis focaccia." if nl else "Ten stamps, one free focaccia."),
+     ("excscoop", "exc-scoop.jpg", "", "", "", href(lang, "work", "#exc"), "EXCLUSIVITHEE",
+      "Een rustige, chique kaart in salie en wit." if nl else "A calm, elegant card in sage and white."),
+     ("dash", "dash-helder.jpg", "dash auto software", "", "dash auto software", href(lang, "custom"), SERVICE_SHOT["dash"]["name"][lang], SERVICE_SHOT["dash"]["desc"][lang]),
     ]
     tiles = ""
     for k, img, sv, sc, df, lk, nm, ds in T:
-        inner = (f'<img src="{r}images/clients/{img}" alt="" decoding="async">' if img else
-                 f'<div class="tl-mock">{call_mock(lang, "Jouw zaak" if nl else "Your business", r)}</div>')
+        if img == "WALLET":
+            stack = "".join(f'<div class="ws ws{i}">{wp(c, lang, r)}</div>' for i, c in enumerate(("exc", "casa", "suki")))
+            inner = f'<div class="tl-mock"><div class="wstack">{stack}</div></div>'
+        elif img:
+            inner = f'<img src="{r}images/clients/{img}" alt="" decoding="async">'
+        else:
+            inner = f'<div class="tl-mock">{call_mock(lang, "Jouw zaak" if nl else "Your business", r)}</div>'
         tiles += (f'<a class="tl tl-{k}" href="{lk}" data-s="{sv}" data-c="{sc}" data-def="{df}" aria-label="{escape(nm)}">{inner}'
                   f'<span class="tl-cap"><b>{escape(nm)}</b><span>{escape(ds)}</span></span></a>')
     lead_in, mid = ("Wij maken", "voor") if nl else ("We make", "for")

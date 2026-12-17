@@ -875,3 +875,34 @@ body { font-size: 17px; }
 .tl-mock { padding: 0; overflow: hidden; }
 .tl-mock .call { width: 300px; max-width: none; flex: none; transform-origin: center center; }
 .tl-mock .call { position: absolute; left: 50%; top: 50%; }
+
+/* ===== Collage v2: meer echte foto's, websites klein in de hoeken, stempelkaart erbij ===== */
+.collage { gap: 4px; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(3, 1fr); height: clamp(540px, calc(100svh - 190px), 760px);
+  grid-template-areas: "sukicup sukifield sukifield casapass exctea arland" "call sukifield sukifield pass pass sukibar" "vdberg casafoc excscoop pass pass dash"; }
+.tl-sukicup { grid-area: sukicup; } .tl-sukifield { grid-area: sukifield; } .tl-casapass { grid-area: casapass; } .tl-exctea { grid-area: exctea; }
+.tl-arland { grid-area: arland; } .tl-call { grid-area: call; background: #111; } .tl-pass { grid-area: pass; background: #1b1d1a; }
+.tl-sukibar { grid-area: sukibar; } .tl-vdberg { grid-area: vdberg; } .tl-casafoc { grid-area: casafoc; } .tl-excscoop { grid-area: excscoop; } .tl-dash { grid-area: dash; }
+.tl-arland > img, .tl-vdberg > img { object-position: 50% 30%; }
+.tl-sukifield > img { object-position: 50% 60%; }
+.tl.focus { transform: scale(1.22); }
+.tl-pass.focus, .tl-sukifield.focus { transform: scale(1.08); }
+/* wallet-stapel */
+.wstack { position: absolute; left: 50%; top: 50%; width: 300px; height: 360px; }
+.wstack .ws { position: absolute; left: 0; right: 0; }
+.wstack .ws .wp { max-width: none; box-shadow: 0 -1px 0 rgba(255,255,255,.08), 0 18px 40px -20px rgba(0,0,0,.7); }
+.wstack .ws0 { top: 0; } .wstack .ws1 { top: 58px; } .wstack .ws2 { top: 116px; }
+.wstack .wp-hi { display: none; }
+@media (max-width: 1080px) {
+  .collage { height: auto; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, clamp(150px, 22vw, 220px));
+    grid-template-areas: "sukicup sukifield sukifield arland" "call sukifield sukifield sukibar" "casapass pass pass exctea" "casafoc pass pass excscoop" "vdberg dash dash dash"; }
+}
+@media (max-width: 600px) {
+  .collage { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(7, 136px);
+    grid-template-areas: "sukicup arland" "sukifield sukifield" "casapass call" "pass pass" "pass pass" "sukibar exctea" "vdberg dash"; }
+  .tl-casafoc, .tl-excscoop { display: none; }
+  .tl.focus { transform: scale(1.14); } .tl-pass.focus, .tl-sukifield.focus { transform: scale(1.04); }
+}
+.wstack { height: 560px; }
+.tl-arland, .tl-vdberg { background: #e7e5df; }
+.tl-arland > img, .tl-vdberg > img { position: absolute; left: 9%; right: 9%; top: 50%; width: 82%; height: auto; transform: translateY(-58%); object-fit: contain; border-radius: 4px; box-shadow: 0 1px 0 rgba(0,0,0,.05), 0 22px 40px -22px rgba(0,0,0,.45); }
+@media (max-width: 600px) { .tl-arland > img, .tl-vdberg > img { left: 7%; right: 7%; width: 86%; } }
