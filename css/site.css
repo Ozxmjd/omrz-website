@@ -1010,3 +1010,11 @@ body { font-size: 17px; }
 .sl3 > img.sl-fg { width: auto; height: 82%; max-width: 88%; object-fit: contain; }
 .sl3 > img.sl-bg { width: calc(100% + 80px); height: calc(100% + 80px); }
 @media (max-width: 600px) { .sl3 > img.sl-fg { width: 90%; height: auto; max-height: 86%; } }
+/* overal drie foto's naast elkaar, ook op telefoon */
+@media (max-width: 1080px) { .pns { grid-template-columns: repeat(3, 1fr); } .pns .pn:nth-child(3) { display: block; } .frame3 { height: clamp(300px, 52vw, 480px); } }
+@media (max-width: 600px) {
+  .pns { grid-template-columns: repeat(3, 1fr); gap: 3px; } .pns .pn:nth-child(2), .pns .pn:nth-child(3) { display: block; }
+  .frame3 { height: 250px; }
+  .pn-c { width: 92%; } .pn-c .wp-hd { padding: 5px 6px; gap: 5px; } .pn-c .wp-logo { width: 20px; height: 20px; } .pn-c .wp-name { font-size: 9px; }
+  .pn-c .wp-fields, .pn-c .wp-qr { display: none; }
+}
