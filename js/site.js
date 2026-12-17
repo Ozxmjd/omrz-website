@@ -337,3 +337,15 @@
     window.location.href = 'mailto:info@oneplume.nl?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
   });
 })();
+
+// Stamp card stage: fan the cards out once it scrolls into view.
+(function () {
+  'use strict';
+  var st = document.getElementById('stage');
+  if (!st) return;
+  if (!('IntersectionObserver' in window)) { st.classList.add('open'); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { setTimeout(function () { st.classList.add('open'); }, 250); io.disconnect(); } });
+  }, { threshold: 0.45 });
+  io.observe(st);
+})();

@@ -103,6 +103,33 @@ def phone(lang, r=""):
             f'<div class="deck" id="deck">{"".join(cards)}</div></div></div></div>')
 
 
+def stage(lang, r=""):
+    """Stamp card showcase: Suki in front, the others fan out on scroll; a running label left, notifications right."""
+    nl = lang == "nl"
+    label = (["Digitale stempelkaart voor jouw zaak", "In Apple en Google Wallet", "Geen app nodig", "In je eigen stijl"] if nl else
+             ["A digital stamp card for your business", "In Apple and Google Wallet", "No app needed", "In your own style"])
+    lab = "".join(f'<span>{t}</span><i></i>' for t in label)
+    now = "nu" if nl else "now"
+    notes = ([("suki", "Je bent in de buurt", "Kom langs bij Suki Matcha Club en spaar je volgende stempel."),
+              ("casa", "Je kaart is vol", "Je gratis focaccia staat klaar bij Casa di David."),
+              ("suki", "Kerstactie", "Tot en met 24 december dubbele stempels op elke matcha."),
+              ("exc", "Stempel erbij", "Nog 6 stempels tot je gratis drankje."),
+              ("casa", "We missen je", "Al een tijdje niet geweest? Deze week een extra stempel."),
+              ("exc", "Nieuwe thee binnen", "Proef de winterblend, alleen voor kaarthouders.")] if nl else
+             [("suki", "You're nearby", "Drop by Suki Matcha Club and collect your next stamp."),
+              ("casa", "Your card is full", "Your free focaccia is ready at Casa di David."),
+              ("suki", "Christmas offer", "Double stamps on every matcha until 24 December."),
+              ("exc", "Stamp added", "6 more stamps until your free drink."),
+              ("casa", "We miss you", "Haven't seen you in a while? An extra stamp this week."),
+              ("exc", "New tea in", "Taste the winter blend, for card holders only.")])
+    nt = "".join(f'<div class="nt"><img src="{r}images/clients/{CLIENTS[k]["logo"]}" alt=""><div><p><b>{escape(CLIENTS[k]["short"])}</b><small>{now}</small></p>'
+                 f'<strong>{escape(a)}</strong><span>{escape(b)}</span></div></div>' for k, a, b in notes)
+    fan = "".join(f'<div class="sf sf-{pos}">{wp(k, lang, r)}</div>' for k, pos in (("casa", "l"), ("exc", "r"), ("suki", "c")))
+    return (f'<div class="stage" id="stage"><div class="st-label" aria-hidden="true"><div class="st-lt">{lab}{lab}{lab}</div></div>'
+            f'<div class="st-fan">{fan}</div>'
+            f'<div class="st-notes" aria-hidden="true"><div class="st-nt">{nt}{nt}</div></div></div>')
+
+
 def band(lang, r=""):
     label = "Zij sparen al met OnePlume" if lang == "nl" else "Already collecting with OnePlume"
     items = "".join(f'<span class="mq"><img src="{r}images/clients/{CLIENTS[k]["logo"]}" alt="">{escape(CLIENTS[k]["short"])}</span>' for k in CLIENT_ORDER)
@@ -579,9 +606,9 @@ def home(lang):
     body = f'''{showreel(lang, r)}
 {band(lang, r)}
 <section id="tools" class="sec-tight"><div class="wrap"><div class="index">{ix}</div></div></section>
-<section id="showcase" class="sec"><div class="wrap real">
-  <div class="pass3">{"".join(f'<div class="p3 p3-{pos}">{wp(k, lang, r)}</div>' for k, pos in (("suki", "casa"), ("casa", "suki"), ("exc", "exc")))}</div>
-  <div><h2 class="h-l">{rl_h}</h2><p class="lead">{rl_p}</p><div class="steps-inline">{st}</div></div>
+<section id="showcase" class="sec"><div class="wrap">
+  {stage(lang, r)}
+  <div class="real-txt"><div><h2 class="h-l">{rl_h}</h2><p class="lead">{rl_p}</p></div><div class="steps-inline">{st}</div></div>
 </div></section>
 <section class="sec" style="padding-top:0"><div class="wrap">
   <div class="sec-head split"><h2 class="h-l">{kl_h}</h2><p class="lead">{kl_p}</p></div>
