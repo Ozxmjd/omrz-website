@@ -512,7 +512,6 @@ p { max-width: 42em; }
   .gs-pass { padding-top: 40px; }
 }
 @media (min-width: 761px) and (max-width: 1080px) {
-  .filter { top: 20px; transform: translateX(-50%); }
   .panes { grid-template-columns: 1.2fr 1fr; }
   .panes .pane:nth-child(3) { display: none; }
 }
@@ -594,9 +593,17 @@ html.pk-open { overflow: hidden; }
 .slide.shot { background: #111; overflow: hidden; }
 .shot-bg { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(28px) brightness(.7) saturate(1.1); }
 .shot-img { position: absolute; left: 50%; top: clamp(20px, 4.5vh, 44px); height: calc(100% - clamp(20px, 4.5vh, 44px)); width: auto; max-width: calc(100% - 40px); transform: translateX(-50%); object-fit: cover; object-position: top; border-radius: 12px 12px 0 0; box-shadow: 0 30px 90px rgba(0, 0, 0, .5); }
-.hero2.bar-top .filter { top: 20%; }
 @media (max-width: 760px) {
   .shot-img { top: 50%; height: auto; width: calc(100% - 28px); max-width: none; transform: translate(-50%, -50%); border-radius: 10px; }
-  .hero2.bar-top .filter { top: 16px; }
 }
-@media (min-width: 761px) and (max-width: 1080px) { .hero2.bar-top .filter { top: 20px; } }
+
+/* Filter bar: always the same place and size, at the top of the photo */
+.hero2 .filter { top: clamp(18px, 3.2vh, 32px); bottom: auto; left: 50%; right: auto; transform: translateX(-50%); height: 48px; padding: 0 18px; align-items: center; flex-wrap: nowrap; white-space: nowrap; font-size: 18px; max-width: calc(100% - 32px); }
+.hero2 .filter .word { font-weight: 600; }
+.hero2 .filter .word-t { transition: opacity .3s; }
+.hero2 .filter .word-t.leave, .hero2 .filter .word-t.enter { transform: none; }
+.shot-img { top: calc(clamp(18px, 3.2vh, 32px) + 64px) !important; height: calc(100% - clamp(18px, 3.2vh, 32px) - 64px) !important; }
+@media (max-width: 760px) {
+  .hero2 .filter { top: 14px; height: 62px; min-height: 0; padding: 6px 14px; align-content: center; row-gap: 0; font-size: 15px; flex-wrap: wrap; white-space: normal; justify-content: center; left: 14px; right: 14px; transform: none; max-width: none; }
+  .shot-img { top: 50% !important; height: auto !important; }
+}
