@@ -275,6 +275,13 @@ WEB_WORK = {  # website designs shown for websites + audience
                    desc={"nl": "Website voor een advocatenkantoor. Rustig, chique en gericht op vertrouwen.",
                          "en": "Website for a law firm. Calm, refined and built on trust."}),
 }
+SERVICE_SHOT = {  # one designed example per service, used for every audience
+ "dash": dict(key="d-helder", img="dash-helder.jpg", name={"nl": "Dashboard op maat", "en": "Custom dashboard"},
+              desc={"nl": "Voorbeeld: planning, omzet en opdrachten van een schoonmaakbedrijf op één scherm.",
+                    "en": "Example: a cleaning company's schedule, revenue and jobs on one screen."}),
+}
+SERVICE_SHOT["software"] = SERVICE_SHOT["dash"]
+SERVICE_SHOT["auto"] = SERVICE_SHOT["dash"]
 REEL = [("web", "bouw"), ("web", "advocaten"), ("loyalty", "cafes"), ("loyalty", "delis"), ("loyalty", "thee"), ("brand", "beauty"), ("software", "schoonmaak")]
 
 
@@ -294,6 +301,7 @@ def showreel(lang, r):
     lead_in, mid = ("Wij maken", "voor") if lang == "nl" else ("We make", "for")
     data = {"serv": serv, "sect": sect, "mock": mock, "client": SECTOR_CLIENT, "clientServ": CLIENT_SERVICES, "caps": caps, "reel": REEL,
             "web": {k: {"key": v["key"], "name": v["name"], "desc": v["desc"][lang]} for k, v in WEB_WORK.items()},
+            "svcShot": {k: {"key": v["key"], "name": v["name"][lang], "desc": v["desc"][lang]} for k, v in SERVICE_SHOT.items()},
             "aud": SERVICE_AUD, "close": "Sluiten" if lang == "nl" else "Close", "labS": lab_s, "labC": lab_c,
             "lead": lead_in, "mid": mid, "other": other, "otherLabel": "Anders" if lang == "nl" else "Other",
             "search": "Zoek je branche" if lang == "nl" else "Search your industry",
@@ -311,9 +319,14 @@ def showreel(lang, r):
         panes = "".join(pane_html(p, r, lang) for p in SLIDES[k]["panes"])
         slides += f'<div class="slide{" on" if i == 0 else ""}" data-key="{k}"><div class="panes">{panes}</div></div>'
     slides += "".join(gen_slide(k, lang, r) for k in GEN)
-    for v in WEB_WORK.values():
+    seen = set()
+    for v in list(WEB_WORK.values()) + list(SERVICE_SHOT.values()):
+        if v["key"] in seen:
+            continue
+        seen.add(v["key"])
+        nm = v["name"] if isinstance(v["name"], str) else v["name"][lang]
         slides += (f'<div class="slide shot" data-key="{v["key"]}" data-bar="top"><img class="shot-bg" src="{r}images/clients/{v["img"]}" alt="" loading="lazy">'
-                   f'<img class="shot-img" src="{r}images/clients/{v["img"]}" alt="{escape(v["name"])}" loading="lazy"></div>')
+                   f'<img class="shot-img" src="{r}images/clients/{v["img"]}" alt="{escape(nm)}" loading="lazy"></div>')
     h1 = "OnePlume: stempelkaarten, AI-klantenservice, websites, merkidentiteit en software" if lang == "nl" else "OnePlume: loyalty cards, AI customer service, websites, brand identity and software"
     return f'''<section class="hero2" id="reel" aria-roledescription="carousel">
   <h1 class="sr-only">{h1}</h1>

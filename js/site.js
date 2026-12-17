@@ -268,7 +268,7 @@
   function render() {
     setWord('s', state.s); setWord('c', state.c);
     var client = (D.clientServ.indexOf(state.s) > -1) ? D.client[state.c] : null;
-    var web = (state.s === 'web' && D.web[state.c]) ? D.web[state.c] : null;
+    var web = (state.s === 'web' && D.web[state.c]) ? D.web[state.c] : (!client && D.svcShot[state.s] ? D.svcShot[state.s] : null);
     var key = client || (web && web.key) || ('g-' + (D.mock[state.s] || 'site'));
     var barTop = false;
     slides.forEach(function (sl) { if (sl.dataset.key === key && sl.dataset.bar === 'top') barTop = true; });
@@ -295,7 +295,7 @@
     if (client) {
       var c = D.caps[client]; capName.textContent = c.name; capDesc.textContent = c.desc; cap.href = c.href;
     } else if (web) {
-      capName.textContent = web.name; capDesc.textContent = web.desc; cap.href = D.contact;
+      capName.textContent = web.name; capDesc.textContent = web.desc; cap.href = D.svcShot[state.s] === web ? D.contact : D.contact;
     } else {
       capName.textContent = D.made;
       capDesc.textContent = state.c === 'other' ? D.odesc : D.gdesc.replace('{s}', cap1(D.serv[state.s])).replace('{c}', D.sect[state.c]);
