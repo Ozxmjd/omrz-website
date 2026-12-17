@@ -69,11 +69,8 @@ CLIENTS = {
  "exc": dict(name="EXCLUSIVITHEE", short="Exclusivithee", logo="exc-logo.jpg", pc="#ffffff", tc="#111111", sc="#ffffff",
              strip="url({r}images/clients/exc-strip.png) center / cover, #fff", dim=.4, total=9, start=3, img_stamps=False,
              simg="exc-logo.jpg", sfill="#96a59e", card="Stampscard", reward="Free Drink", hi="HI NOOR!"),
- "cutea": dict(name="Cutea", short="Cutea", logo="cutea-logo.png", pc="#f6d8d5", tc="#111111", sc="#c9a45c",
-               strip="url({r}images/clients/cutea-strip.jpg) center / cover", dim=.42, total=9, start=4, img_stamps=False,
-               simg="cutea-logo.png", sfill="#ffffff", card="Stempelkaart", reward="Free drink", hi="HI LISA!"),
 }
-CLIENT_ORDER = ["casa", "suki", "exc", "cutea"]
+CLIENT_ORDER = ["casa", "suki", "exc"]
 
 
 def wp(key, lang, r="", done=None, cls=""):
@@ -113,61 +110,103 @@ def band(lang, r=""):
             f'<div class="marquee"><div class="marquee-track">{items * 4}</div></div></div></section>')
 
 
-# ---------------------------------------------------------------- hero showreel
-SERVICES = [  # key, nl, en, fallback style
-    ("loyalty", "stempelkaarten", "loyalty cards", "ink"), ("gift", "cadeaubonnen", "gift cards", "ink"),
-    ("ai", "AI-klantenservice", "AI customer service", "ink"), ("voice", "stemagents", "voice agents", "ink"),
-    ("web", "websites", "websites", "neon"), ("shop", "webshops", "online shops", "neon"),
-    ("software", "software", "software", "ink"), ("dash", "dashboards", "dashboards", "ink"),
-    ("brand", "merkidentiteit", "brand identity", "neon"), ("auto", "automatisering", "automation", "ink"),
+# ---------------------------------------------------------------- hero bar + brand boards
+SERVICES = [  # key, nl, en, mock
+    ("loyalty", "stempelkaarten", "loyalty cards", "pass"), ("gift", "cadeaubonnen", "gift cards", "pass"),
+    ("ai", "AI-klantenservice", "AI customer service", "call"), ("voice", "stemagents", "voice agents", "call"),
+    ("web", "websites", "websites", "site"), ("shop", "webshops", "online shops", "site"),
+    ("software", "software", "software", "dash"), ("dash", "dashboards", "dashboards", "dash"),
+    ("brand", "merkidentiteit", "brand identity", "site"), ("auto", "automatisering", "automation", "dash"),
 ]
 SECTORS = [
     ("cafes", "cafés", "cafés"), ("deli", "delicatessen", "delis"), ("tea", "theemerken", "tea brands"),
-    ("bubble", "bubble tea", "bubble tea shops"), ("food", "restaurants", "restaurants"),
+    ("matcha", "matchabars", "matcha bars"), ("bubble", "bubble tea", "bubble tea shops"), ("food", "restaurants", "restaurants"),
     ("nails", "nagelstudio's", "nail studios"), ("beauty", "fashion & beauty", "fashion & beauty"),
     ("salons", "kappers & salons", "hair & beauty salons"), ("retail", "winkels", "shops"),
     ("owners", "ondernemers", "business owners"), ("chains", "ketens", "chains"),
 ]
-# photo per sector, and per exact service+sector (wins). value: (file, client key)
-PH_SECTOR = {"cafes": ("suki-bar.jpg", "suki"), "deli": ("casa-focaccia.jpg", "casa"),
-             "tea": ("exc-teapot.jpg", "exc"), "bubble": ("cutea-drink.jpg", "cutea")}
-PH_PAIR = {"loyalty|deli": ("casa-pass.jpg", "casa"), "gift|cafes": ("suki-box.jpg", "suki"),
-           "gift|tea": ("exc-scoop.jpg", "exc")}
-REEL = [("loyalty", "cafes"), ("loyalty", "deli"), ("web", "nails"), ("loyalty", "tea"),
-        ("brand", "beauty"), ("gift", "bubble"), ("software", "owners")]
-CITY = {"casa": "Amsterdam"}
+SECTOR_CLIENT = {"cafes": "suki", "matcha": "suki", "deli": "casa", "tea": "exc"}
+REEL = [("loyalty", "cafes"), ("loyalty", "deli"), ("loyalty", "tea"), ("web", "nails"), ("brand", "beauty"), ("software", "owners")]
+
+BOARDS = {
+ "suki": dict(city="", a="suki-field.jpg", b="suki-cup.jpg", d="suki-bar.jpg", brand_bg="#FBF2E0", brand_fg="#345028",
+              sub={"nl": "Matcha Member · Free Matcha", "en": "Matcha Member · Free Matcha"}, pass_bg="#345028", logo_w=None),
+ "casa": dict(city="Amsterdam", a="casa-focaccia.jpg", b="casa-pass.jpg", d=None, brand_bg="#11121c", brand_fg="#d8bf8a",
+              sub={"nl": "Delicatezze Italiane · Singel", "en": "Delicatezze Italiane · Singel"}, pass_bg="#e9dfc9"),
+ "exc": dict(city="", a="exc-teapot.jpg", b="exc-scoop.jpg", d=None, brand_bg="#96a59e", brand_fg="#ffffff",
+             sub={"nl": "Premium thee & meer", "en": "Premium tea & more"}, pass_bg="#e8ece6"),
+}
+
+
+def stamps_tile(key, r):
+    c = CLIENTS[key]
+    on = min(c["total"], c["start"] + 3)
+    cells = "".join(f'<span class="{"on" if i < on else ""}"></span>' for i in range(10 if c["total"] >= 10 else c["total"]))
+    bg = {"casa": "#11121c", "exc": "#9aa8a1"}.get(key, "#222")
+    return (f'<div class="t t-stamps" style="background:{bg};--sc:{c["sc"]};--sfill:{c["sfill"]};--simg:url(/images/clients/{c["simg"]})">'
+            f'<div class="big">{cells}</div></div>')
+
+
+def board(key, lang, r, on=False, extra=""):
+    c, b = CLIENTS[key], BOARDS[key]
+    brand = (f'<div class="t t-brand" style="background:{b["brand_bg"]};color:{b["brand_fg"]}">'
+             f'<img class="logo{" mul" if key == "suki" else ""}" src="{r}images/clients/{c["logo"]}" alt="">'
+             f'<div><div class="bn">{escape(c["name"])}</div><div class="bs">{escape(b["sub"][lang])}</div></div></div>')
+    pss = f'<div class="t t-pass" style="background:{b["pass_bg"]}">{wp(key, lang, r)}</div>'
+    d = f'<div class="t"><img src="{r}images/clients/{b["d"]}" alt="" loading="lazy"></div>' if b["d"] else stamps_tile(key, r)
+    return (f'<div class="board{" on" if on else ""}" data-board="{key}"{extra}>'
+            f'<div class="t t-a"><img src="{r}images/clients/{b["a"]}" alt="{escape(c["name"])}" loading="{"eager" if on else "lazy"}"></div>'
+            f'<div class="t"><img src="{r}images/clients/{b["b"]}" alt="" loading="lazy"></div>'
+            f'{brand}{d}{pss}</div>')
+
+
+def site_mock():
+    return '<div class="site-mk"><div class="sb"><i></i><i></i><i></i></div><div class="sc"><b></b><em></em><em></em><u></u><s></s></div></div>'
+
+
+def generic_board(lang, r):
+    t = ("Nog geen project voor deze combinatie. Wel iets voor jouw zaak?", "Neem contact op") if lang == "nl" else \
+        ("No project for this combination yet. Something for your business?", "Get in touch")
+    gs = ("Op maat gemaakt, in de stijl van jouw zaak." if lang == "nl" else "Made to measure, in the style of your business.")
+    mocks = (f'<div class="mk" data-mk="pass">{wp("casa", lang, r)}</div><div class="mk" data-mk="call">{call_mock(lang, "Jouw zaak" if lang == "nl" else "Your business", r)}</div>'
+             f'<div class="mk" data-mk="dash">{dash_mock(lang)}</div><div class="mk" data-mk="site">{site_mock()}</div>')
+    return (f'<div class="board" data-board="generic"><div class="t t-a t-ink"><div class="gt" id="gTitle"></div><div class="gs">{gs}</div></div>'
+            f'<div class="t t-wide t-mock">{mocks}</div>'
+            f'<div class="t t-wide t-neon"><p>{t[0]}</p><a class="btn" href="{href(lang, "contact")}" style="align-self:flex-start">{t[1]} {ARROW}</a></div></div>')
 
 
 def showreel(lang, r):
     import json
     li = 1 if lang == "nl" else 2
-    serv = {k: v[li] for k, *v in [(s[0], s[0], s[1], s[2]) for s in SERVICES]}
-    style = {s[0]: s[3] for s in SERVICES}
+    serv = {s[0]: s[li] for s in SERVICES}
+    mock = {s[0]: s[3] for s in SERVICES}
     sect = {s[0]: s[li] for s in SECTORS}
-    def ph(d):
-        return {k: {"src": f"{r}images/clients/{f}", "client": CLIENTS[c]["name"] if c != "casa" else "Casa di David",
-                    "city": CITY.get(c, ""), "href": href(lang, "work", "#" + c)} for k, (f, c) in d.items()}
-    data = {"serv": serv, "sect": sect, "style": style, "sector": ph(PH_SECTOR), "pair": ph(PH_PAIR), "reel": REEL,
-            "pause": "Pauzeer" if lang == "nl" else "Pause", "play": "Afspelen" if lang == "nl" else "Play"}
+    caps = {k: {"name": CLIENTS[k]["name"] if k != "casa" else "Casa di David", "city": BOARDS[k]["city"],
+                "href": href(lang, "work", "#" + k)} for k in BOARDS}
+    data = {"serv": serv, "sect": sect, "mock": mock, "client": SECTOR_CLIENT, "caps": caps, "reel": REEL,
+            "pause": "Pauzeer" if lang == "nl" else "Pause", "play": "Afspelen" if lang == "nl" else "Play",
+            "story": "Bekijk het verhaal" if lang == "nl" else "See the story", "made": "Op maat" if lang == "nl" else "Made to measure"}
     s0, c0 = REEL[0]
-    first = PH_SECTOR[c0]
     lead_in, mid = ("Wij maken", "voor") if lang == "nl" else ("We make", "for")
-    opts_s = "".join(f'<li role="option" data-v="{k}" aria-selected="{"true" if k == s0 else "false"}">{escape(serv[k])}</li>' for k, *_ in SERVICES)
-    opts_c = "".join(f'<li role="option" data-v="{k}" aria-selected="{"true" if k == c0 else "false"}">{escape(sect[k])}</li>' for k, *_ in SECTORS)
+    opts_s = "".join(f'<li role="option" tabindex="-1" data-v="{k}" aria-selected="{"true" if k == s0 else "false"}">{escape(serv[k])}</li>' for k, *_ in SERVICES)
+    opts_c = "".join(f'<li role="option" tabindex="-1" data-v="{k}" aria-selected="{"true" if k == c0 else "false"}">{escape(sect[k])}</li>' for k, *_ in SECTORS)
     lab_s, lab_c = ("Kies wat we maken", "Kies voor wie") if lang == "nl" else ("Choose what we make", "Choose who for")
-    caret = '<svg class="caret" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    return f'''<section class="reel" id="reel" data-style="photo">
-  <div class="reel-bg" aria-hidden="true"><img class="reel-img on" src="{r}images/clients/{first[0]}" alt=""><img class="reel-img" alt=""></div>
-  <div class="reel-in wrap">
-    <h1 class="reel-h"><span class="reel-fixed">{lead_in}</span>
-      <span class="pick"><button type="button" class="word" aria-haspopup="listbox" aria-expanded="false" aria-label="{lab_s}" data-pick="s"><span class="word-t">{escape(serv[s0])}</span>{caret}</button><ul class="menu" role="listbox" aria-label="{lab_s}" data-pick="s" hidden>{opts_s}</ul></span>
-      <span class="reel-fixed">{mid}</span>
-      <span class="pick"><button type="button" class="word" aria-haspopup="listbox" aria-expanded="false" aria-label="{lab_c}" data-pick="c"><span class="word-t">{escape(sect[c0])}</span>{caret}</button><ul class="menu" role="listbox" aria-label="{lab_c}" data-pick="c" hidden>{opts_c}</ul></span><span class="reel-dot">.</span></h1>
-    <div class="reel-foot"><button type="button" class="reel-play" id="reelPlay" aria-label="{data["pause"]}"><span class="ico-pause"></span></button>
-      <a class="reel-credit" id="reelCredit" href="{href(lang, "work", "#suki")}">Suki Matcha Club</a></div>
-  </div>
+    caret = '<svg class="caret" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    intro = ("Een studio uit Leiden voor ondernemers die willen groeien. Kies hierboven wat je zoekt." if lang == "nl"
+             else "A studio from Leiden for businesses that want to grow. Pick what you're looking for above.")
+    boards = "".join(board(k, lang, r, on=(k == "suki")) for k in ["suki", "casa", "exc"]) + generic_board(lang, r)
+    return f'''<section class="bar" id="reel"><div class="wrap">
+  <h1 class="bar-h"><span class="bar-fixed">{lead_in}</span>
+    <span class="pick"><button type="button" class="word" aria-haspopup="listbox" aria-expanded="false" aria-label="{lab_s}" data-pick="s"><span class="word-t">{escape(serv[s0])}</span>{caret}</button><ul class="menu" role="listbox" aria-label="{lab_s}" data-pick="s" hidden>{opts_s}</ul></span>
+    <span class="bar-fixed">{mid}</span>
+    <span class="pick"><button type="button" class="word" aria-haspopup="listbox" aria-expanded="false" aria-label="{lab_c}" data-pick="c"><span class="word-t">{escape(sect[c0])}</span>{caret}</button><ul class="menu" role="listbox" aria-label="{lab_c}" data-pick="c" hidden>{opts_c}</ul></span>.</h1>
+  <div class="bar-row"><p>{intro}</p><button type="button" class="reel-play" id="reelPlay" aria-label="{data["pause"]}"><span class="ico-pause"></span></button></div>
+</div></section>
+<section><div class="wrap">
+  <div class="boards" id="boards">{boards}</div>
+  <div class="board-cap"><a id="capName" href="{caps["suki"]["href"]}">Suki Matcha Club</a><span id="capMeta">Amsterdam</span></div>
   <script type="application/json" id="reelData">{json.dumps(data, ensure_ascii=False)}</script>
-</section>'''
+</div></section>'''
 
 
 # ---------------------------------------------------------------- mocks
@@ -366,16 +405,12 @@ def home(lang):
         f'<span class="ix-meta"><p>{d}</p><span class="ix-tag">{tg}</span><span class="ix-arrow">{ARROW}</span></span>'
         f'<span class="ix-peek" aria-hidden="true">{m}</span></a>' for k, n, d, tg, m in rows)
     st = "".join(f'<div><b>{i}</b><span><h3>{a}</h3><p>{b}</p></span></div>' for i, (a, b) in enumerate(steps, 1))
-    photos = [("casa", "casa-focaccia.jpg"), ("suki", "suki-bar.jpg"), ("exc", "exc-teapot.jpg"), ("cutea", "cutea-drink.jpg")]
-    cs = "".join(f'<a class="case" href="{href(lang, "work", "#" + k)}"><div class="case-img"><img src="{r}images/clients/{f}" alt="{escape(CLIENTS[k]["name"])}" loading="lazy"></div>'
+    photos = [("suki", "suki-field.jpg"), ("casa", "casa-focaccia.jpg"), ("exc", "exc-teapot.jpg")]
+    cs = "".join(f'<a class="case{" wide" if k == "suki" else ""}" href="{href(lang, "work", "#" + k)}"><div class="case-img"><img src="{r}images/clients/{f}" alt="{escape(CLIENTS[k]["name"])}" loading="lazy"></div>'
                  f'<div class="case-cap"><div><h3>{escape(CLIENTS[k]["short"])}</h3><p>{escape(CLIENTS[k]["reward"])} · {CLIENTS[k]["total"]} {"stempels" if lang == "nl" else "stamps"}</p></div></div></a>'
                  for k, f in photos)
 
     body = f'''{showreel(lang, r)}
-<section class="intro"><div class="wrap intro-in">
-  <p class="intro-lead">{lead}</p>
-  <div class="hero-row" style="margin:0"><a class="btn" href="{href(lang, "contact")}">{b1} {ARROW}</a><a class="btn btn-line" href="{href(lang, "work")}">{b2}</a></div>
-</div></section>
 {band(lang, r)}
 <section id="tools" class="sec-tight"><div class="wrap"><div class="index">{ix}</div></div></section>
 <section id="showcase" class="sec"><div class="wrap real">
@@ -624,13 +659,11 @@ STORIES = {
   "casa": ("Italiaanse delicatessenzaak aan de Singel in Amsterdam. Klanten sparen voor een gratis focaccia, met de gouden David-kop uit hun logo als stempel.", ["Stempelkaart", "Eigen stempel", "Apple & Google Wallet"], ("casa-focaccia.jpg", "casa-pass.jpg")),
   "suki": ("Een matchabar met een eigen stijl, tot in de stempelkaart. Elke stempel is een matchaglas in hun bonsaiboom. Na zeven glazen is de matcha gratis.", ["Stempelkaart", "Eigen stempelafbeelding", "Apple & Google Wallet"], ("suki-bar.jpg", "suki-box.jpg")),
   "exc": ("Premium thee en meer. Een rustige, chique kaart in salie en wit, met hun eigen embleem als stempel.", ["Stempelkaart", "Eigen huisstijl", "Apple & Google Wallet"], ("exc-teapot.jpg", "exc-scoop.jpg")),
-  "cutea": ("Bubble tea en meer. Een vrolijke roze kaart met hun eigen mascotte. Na negen stempels is het drankje gratis.", ["Stempelkaart", "Eigen mascotte", "Apple & Google Wallet"], ("cutea-drink.jpg", None)),
  },
  "en": {
   "casa": ("Italian delicatessen on the Singel in Amsterdam. Customers collect towards a free focaccia, with the golden David head from their logo as the stamp.", ["Stamp card", "Custom stamp", "Apple & Google Wallet"], ("casa-focaccia.jpg", "casa-pass.jpg")),
   "suki": ("A matcha bar with its own style, right down to the stamp card. Every stamp is a matcha glass in their bonsai tree. After seven glasses the matcha is free.", ["Stamp card", "Custom stamp image", "Apple & Google Wallet"], ("suki-bar.jpg", "suki-box.jpg")),
   "exc": ("Premium tea and more. A calm, elegant card in sage and white, with their own emblem as the stamp.", ["Stamp card", "Own branding", "Apple & Google Wallet"], ("exc-teapot.jpg", "exc-scoop.jpg")),
-  "cutea": ("Bubble tea and more. A cheerful pink card with their own mascot. After nine stamps the drink is free.", ["Stamp card", "Own mascot", "Apple & Google Wallet"], ("cutea-drink.jpg", None)),
  },
 }
 
@@ -642,24 +675,21 @@ def work(lang):
     else:
         h1, lead, b1 = "Clients.", "Every business has its own style. So every stamp card looks different: their logo, their colours, their reward.", "Make one for your business"
     blocks = []
-    for i, k in enumerate(CLIENT_ORDER):
-        text, tags, (main, second) = STORIES[lang][k]
+    for k in ["suki", "casa", "exc"]:
+        text, tags, _ = STORIES[lang][k]
         c = CLIENTS[k]
-        side_top = (f'<div class="thumb"><img src="{r}images/clients/{second}" alt="" loading="lazy"></div>' if second
-                    else f'<div class="thumb" style="display:grid;place-items:center;background:{c["pc"]}">{wp(k, lang, r)}</div>')
         tg = "".join(f"<span>{escape(t)}</span>" for t in tags)
-        blocks.append(f'''<article id="{k}" class="client{" rev" if i % 2 else ""}">
-  <div class="client-main"><img src="{r}images/clients/{main}" alt="{escape(c["name"])}" loading="lazy">{wp(k, lang, r) if second else ""}</div>
-  <div class="client-side">{side_top}
-    <div class="client-txt"><h2>{escape(c["name"])}</h2><p>{escape(text)}</p><div class="client-tags">{tg}</div></div></div>
+        blocks.append(f'''<article id="{k}" class="client-board">
+  <div class="client-head"><h2>{escape(c["name"])}</h2><div><p>{escape(text)}</p><div class="client-tags" style="justify-content:flex-end">{tg}</div></div></div>
+  {board(k, lang, r, on=True)}
 </article>''')
     body = f'''<section class="hero" style="padding-bottom:0"><div class="wrap"><h1 class="h-xl">{h1}</h1><p class="lead">{lead}</p></div></section>
 <section style="padding-bottom:40px"><div class="wrap">{"".join(blocks)}
 <p style="margin-top:40px"><a class="btn" href="{href(lang, "contact", "?onderwerp=stempelkaart")}">{b1} {ARROW}</a></p></div></section>
 {cta_band(lang)}'''
     t = "Klanten · OnePlume" if lang == "nl" else "Clients · OnePlume"
-    d = ("Casa di David, Suki Matcha Club, EXCLUSIVITHEE en Cutea sparen met een digitale stempelkaart van OnePlume." if lang == "nl"
-         else "Casa di David, Suki Matcha Club, EXCLUSIVITHEE and Cutea use a digital stamp card from OnePlume.")
+    d = ("Casa di David, Suki Matcha Club en EXCLUSIVITHEE sparen met een digitale stempelkaart van OnePlume." if lang == "nl"
+         else "Casa di David, Suki Matcha Club and EXCLUSIVITHEE use a digital stamp card from OnePlume.")
     return page(lang, "work", t, d, body)
 
 

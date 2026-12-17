@@ -134,25 +134,26 @@
   io.observe(deck);
 })();
 
-// Hero: "Wij maken [x] voor [y]." Rotates through real work; both words can be chosen.
+// Hero bar: "Wij maken [x] voor [y]." Rotates through client brand boards; both words can be chosen.
 (function () {
   'use strict';
-  var reel = document.getElementById('reel');
-  if (!reel) return;
-  var D = JSON.parse(document.getElementById('reelData').textContent);
-  var imgs = reel.querySelectorAll('.reel-img');
-  var credit = document.getElementById('reelCredit');
+  var bar = document.getElementById('reel');
+  var dataEl = document.getElementById('reelData');
+  if (!bar || !dataEl) return;
+  var D = JSON.parse(dataEl.textContent);
+  var boards = document.querySelectorAll('#boards .board');
+  var capName = document.getElementById('capName'), capMeta = document.getElementById('capMeta');
+  var gTitle = document.getElementById('gTitle');
   var playBtn = document.getElementById('reelPlay');
-  var words = { s: reel.querySelector('.word[data-pick="s"]'), c: reel.querySelector('.word[data-pick="c"]') };
-  var menus = { s: reel.querySelector('.menu[data-pick="s"]'), c: reel.querySelector('.menu[data-pick="c"]') };
+  var words = { s: bar.querySelector('.word[data-pick="s"]'), c: bar.querySelector('.word[data-pick="c"]') };
+  var menus = { s: bar.querySelector('.menu[data-pick="s"]'), c: bar.querySelector('.menu[data-pick="c"]') };
   var state = { s: D.reel[0][0], c: D.reel[0][1] };
-  var idx = 0, timer = null, playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches, front = 0;
-
-  function photoFor(s, c) { return D.pair[s + '|' + c] || D.sector[c] || null; }
+  var idx = 0, timer = null;
 
   function setWord(which, value) {
     var t = words[which].querySelector('.word-t');
     var label = which === 's' ? D.serv[value] : D.sect[value];
+    menus[which].querySelectorAll('li').forEach(function (li) { li.setAttribute('aria-selected', li.dataset.v === value ? 'true' : 'false'); });
     if (t.textContent === label) return;
     t.classList.add('leave');
     setTimeout(function () {
@@ -161,44 +162,41 @@
       void t.offsetWidth;
       t.classList.remove('enter');
     }, 260);
-    menus[which].querySelectorAll('li').forEach(function (li) { li.setAttribute('aria-selected', li.dataset.v === value ? 'true' : 'false'); });
   }
 
   function render() {
     setWord('s', state.s); setWord('c', state.c);
-    var p = photoFor(state.s, state.c);
-    if (p) {
-      var cur = imgs[front], nxt = imgs[1 - front];
-      if (cur.getAttribute('src') !== p.src) {
-        nxt.src = p.src;
-        var swap = function () { nxt.classList.add('on'); cur.classList.remove('on'); front = 1 - front; };
-        if (nxt.complete) swap(); else nxt.onload = swap;
-      }
-      reel.dataset.style = 'photo';
-      credit.textContent = p.client + (p.city ? ' · ' + p.city : '');
-      credit.href = p.href; credit.hidden = false;
+    var key = D.client[state.c] || 'generic';
+    boards.forEach(function (b) {
+      var on = b.dataset.board === key;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-hidden', on ? 'false' : 'true');
+      if (on) b.querySelectorAll('img[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; });
+    });
+    if (key === 'generic') {
+      gTitle.textContent = D.serv[state.s].charAt(0).toUpperCase() + D.serv[state.s].slice(1);
+      document.querySelectorAll('#boards .mk').forEach(function (m) { m.classList.toggle('on', m.dataset.mk === D.mock[state.s]); });
+      capName.textContent = D.made; capName.removeAttribute('href');
+      capMeta.textContent = D.serv[state.s] + ' · ' + D.sect[state.c];
     } else {
-      imgs.forEach(function (i) { i.classList.remove('on'); });
-      reel.dataset.style = D.style[state.s] || 'ink';
-      credit.hidden = true;
+      var c = D.caps[key];
+      capName.textContent = c.name; capName.href = c.href;
+      capMeta.textContent = c.city ? c.city : D.story;
     }
   }
 
   function step() { idx = (idx + 1) % D.reel.length; state.s = D.reel[idx][0]; state.c = D.reel[idx][1]; render(); }
-  function start() { stop(); timer = setInterval(step, 4200); playing = true; playBtn.innerHTML = '<span class="ico-pause"></span>'; playBtn.setAttribute('aria-label', D.pause); }
+  function start() { stop(); timer = setInterval(step, 4600); playBtn.innerHTML = '<span class="ico-pause"></span>'; playBtn.setAttribute('aria-label', D.pause); }
   function stop() { if (timer) clearInterval(timer); timer = null; }
-  function pause() { stop(); playing = false; playBtn.innerHTML = '<span class="ico-play"></span>'; playBtn.setAttribute('aria-label', D.play); }
+  function pause() { stop(); playBtn.innerHTML = '<span class="ico-play"></span>'; playBtn.setAttribute('aria-label', D.play); }
   playBtn.addEventListener('click', function () { if (timer) pause(); else start(); });
 
-  function close(which) { menus[which].hidden = true; words[which].setAttribute('aria-expanded', 'false'); }
-  function open(which) {
-    close(which === 's' ? 'c' : 's');
-    pause();
-    menus[which].hidden = false; words[which].setAttribute('aria-expanded', 'true');
-    var sel = menus[which].querySelector('[aria-selected="true"]');
-    menus[which].querySelectorAll('li').forEach(function (li) { li.tabIndex = -1; });
-    (sel || menus[which].querySelector('li')).tabIndex = 0;
-    (sel || menus[which].querySelector('li')).focus();
+  function close(w) { menus[w].hidden = true; words[w].setAttribute('aria-expanded', 'false'); }
+  function open(w) {
+    close(w === 's' ? 'c' : 's'); pause();
+    menus[w].hidden = false; words[w].setAttribute('aria-expanded', 'true');
+    var sel = menus[w].querySelector('[aria-selected="true"]') || menus[w].querySelector('li');
+    sel.focus();
   }
   ['s', 'c'].forEach(function (w) {
     words[w].addEventListener('click', function (e) { e.stopPropagation(); if (menus[w].hidden) open(w); else close(w); });
@@ -209,17 +207,13 @@
     menus[w].addEventListener('keydown', function (e) {
       var items = Array.prototype.slice.call(menus[w].querySelectorAll('li'));
       var i = items.indexOf(document.activeElement);
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault(); var n = items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
-        items.forEach(function (x) { x.tabIndex = -1; }); n.tabIndex = 0; n.focus();
-      } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); document.activeElement.click(); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i > -1) items[i].click(); }
       else if (e.key === 'Escape') { close(w); words[w].focus(); }
     });
   });
   document.addEventListener('click', function (e) { if (!e.target.closest('.pick')) { close('s'); close('c'); } });
 
-  // preload the real photos
-  Object.keys(D.sector).concat(Object.keys(D.pair)).forEach(function (k) { var p = D.sector[k] || D.pair[k]; var i = new Image(); i.src = p.src; });
   render();
-  if (playing) start(); else pause();
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) pause(); else start();
 })();
