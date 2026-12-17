@@ -731,3 +731,27 @@ html.pk-open { overflow: hidden; }
 .pf .hub { background: var(--neon); color: var(--ink); border-color: var(--neon); font-weight: 600; }
 .pf i { width: clamp(18px, 3vw, 40px); height: 2px; background: repeating-linear-gradient(90deg, var(--neon) 0 6px, transparent 6px 10px); }
 .pf2 { opacity: .7; }
+
+/* Gift cards: compact row, no image */
+.gift-row { display: grid; gap: 18px 48px; grid-template-columns: 1fr; align-items: center; }
+@media (min-width: 900px) { .gift-row { grid-template-columns: 1.1fr 1fr; } }
+.gift-row p { max-width: 34em; }
+.gift-pts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gift-pts li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; font-weight: 500; }
+.gift-pts li::before { content: ""; width: 14px; height: 14px; margin-top: 4px; border-radius: 99px; background: var(--neon) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-5' fill='none' stroke='%230b0b0c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px; }
+
+/* Hero sizes per screen: phone 1 photo, half screen 2 photos, laptop 3 photos */
+@media (max-width: 600px) {
+  .hero2 { height: min(74svh, 620px); }
+  .panes { grid-template-columns: 1fr !important; }
+  .panes .pane:not(:first-child) { display: none !important; }
+}
+@media (min-width: 601px) and (max-width: 1080px) {
+  .hero2 { height: clamp(440px, 64vh, 640px); }
+  .panes { grid-template-columns: 1fr 1fr !important; }
+  .panes .pane { display: block !important; }
+  .panes .pane.gpane { display: grid !important; }
+  .panes .pane:nth-child(3) { display: none !important; }
+  .panes .pane.pane-brand { display: flex !important; }
+}
+@media (min-width: 601px) and (max-width: 1080px) { .panes .pane.pane-brand:nth-child(3), .panes .pane:nth-child(3) { display: none !important; } }

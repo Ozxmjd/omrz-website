@@ -284,7 +284,7 @@ SERVICE_SHOT["software"] = dict(key="s-portal", img="software-portal.jpg", name=
               desc={"nl": "Voorbeeld: klantportaal en app voor een fysiotherapiepraktijk, met afspraken, facturen en documenten.",
                     "en": "Example: client portal and app for a physiotherapy practice, with appointments, invoices and documents."})
 SERVICE_SHOT["auto"] = SERVICE_SHOT["dash"]
-REEL = [("web", "bouw"), ("web", "advocaten"), ("loyalty", "cafes"), ("loyalty", "delis"), ("loyalty", "thee"), ("brand", "beauty"), ("software", "schoonmaak")]
+REEL = [("loyalty", "cafes"), ("loyalty", "delis"), ("loyalty", "thee"), ("brand", "beauty"), ("software", "schoonmaak"), ("web", "bouw"), ("web", "advocaten")]
 
 
 def showreel(lang, r):
@@ -675,10 +675,9 @@ def stamp(lang):
   <h2 class="h-m" style="margin-bottom:36px">{steps_h}</h2>
   <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">{st}</div>
 </div></section>
-<section id="cadeaubonnen" class="sec soft"><div class="wrap split rev">
-  <figure class="panel" style="background:#fff"><div class="panel-center">{gm}</div></figure>
-  <div><span class="kicker">{gift_k}</span><h2 class="h-l" style="margin-top:14px">{gift_h}</h2><p class="lead">{gift_p}</p>
-  <div class="feat" style="grid-template-columns:1fr;margin-top:30px">{gf}</div></div>
+<section id="cadeaubonnen" class="sec-tight soft"><div class="wrap gift-row">
+  <div><h2 class="h-m">{gift_h}</h2><p class="muted" style="margin:10px 0 0">{gift_p}</p></div>
+  <ul class="gift-pts">{"".join(f"<li>{a}</li>" for a, b in gifts[:3])}</ul>
 </div></section>
 <section class="sec"><div class="wrap"><h2 class="h-m" style="margin-bottom:30px">{feat_h}</h2><div class="feat">{ft}</div></div></section>
 <section id="prijzen" class="sec" style="padding-top:0"><div class="wrap">
@@ -776,11 +775,11 @@ def custom(lang):
                ("Ontwerp en bouw", "We bouwen in korte stappen en laten je tussendoor alles zien."),
                ("Live en onderhoud", "We zetten het live en blijven beschikbaar voor updates en vragen.")]
         q = dict(h="Vraag een offerte aan.", p="Vertel kort wat je zoekt. Je krijgt binnen één werkdag een reactie, en daarna een voorstel met een vaste prijs.",
-                 what="Wat wil je laten maken?", biz="Bedrijfsnaam", branche="Branche", name="Naam", email="E-mail", phone="Telefoon",
+                 what="Wat wil je laten maken?", biz="Bedrijfsnaam", branche="Branche", name="Naam", email="E-mail", phone="Telefoonnummer",
                  site="Huidige website (als je die hebt)", when="Wanneer wil je live?", when_opts=["Zo snel mogelijk", "Binnen 1 maand", "Binnen 3 maanden", "Geen haast"],
                  budget="Budget (optioneel)", budget_opts=["Weet ik nog niet", "Tot € 1.000", "€ 1.000 tot € 3.000", "€ 3.000 tot € 7.500", "Meer dan € 7.500"],
                  msg="Vertel over je project", send="Verstuur aanvraag", ok="Je mailprogramma opent nu met je aanvraag. Verstuur hem daar om het af te ronden.",
-                 err="Vul je naam, e-mail en een korte omschrijving in.")
+                 err="Vul je naam, e-mail, telefoonnummer en een korte omschrijving in.")
         title, desc = "Websites, software en merkidentiteit op maat · OnePlume", "Websites, webshops, merkidentiteit, dashboards en software op maat voor ondernemers. Vraag direct een offerte aan."
     else:
         h1 = "Websites, software and brands, made to measure."
@@ -813,7 +812,7 @@ def custom(lang):
                  site="Current website (if you have one)", when="When do you want to go live?", when_opts=["As soon as possible", "Within 1 month", "Within 3 months", "No rush"],
                  budget="Budget (optional)", budget_opts=["Not sure yet", "Up to €1,000", "€1,000 to €3,000", "€3,000 to €7,500", "More than €7,500"],
                  msg="Tell us about your project", send="Send request", ok="Your email app is opening with your request. Send it there to finish.",
-                 err="Please fill in your name, email and a short description.")
+                 err="Please fill in your name, email, phone number and a short description.")
         title, desc = "Custom websites, software and brand identity · OnePlume", "Custom websites, online shops, brand identity, dashboards and software for businesses. Request a quote right away."
 
     def visual(k, img):
@@ -858,7 +857,7 @@ def custom(lang):
     <div class="field"><label for="q-name">{q["name"]}</label><input id="q-name" name="name" autocomplete="name" required></div>
     <div class="field"><label for="q-biz">{q["biz"]}</label><input id="q-biz" name="business" autocomplete="organization"></div>
     <div class="field"><label for="q-email">{q["email"]}</label><input id="q-email" name="email" type="email" autocomplete="email" required></div>
-    <div class="field"><label for="q-phone">{q["phone"]}</label><input id="q-phone" name="phone" type="tel" autocomplete="tel"></div>
+    <div class="field"><label for="q-phone">{q["phone"]}</label><input id="q-phone" name="phone" type="tel" autocomplete="tel" required></div>
     <div class="field"><label for="q-br">{q["branche"]}</label><input id="q-br" name="branche"></div>
     <div class="field"><label for="q-site">{q["site"]}</label><input id="q-site" name="site" type="url" inputmode="url" placeholder="https://"></div>
     <div class="field"><label for="q-when">{q["when"]}</label><select id="q-when" name="when">{when}</select></div>

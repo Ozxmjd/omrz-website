@@ -323,7 +323,7 @@
     e.preventDefault();
     if (form.website.value) return;
     var name = form.name.value.trim(), email = form.email.value.trim(), text = form.message.value.trim();
-    if (!name || !email || !text || !form.email.checkValidity()) { msg.className = 'form-msg err'; msg.textContent = form.dataset.err; return; }
+    if (!name || !email || !text || !form.phone.value.trim() || form.phone.value.replace(/\D/g, '').length < 9 || !form.email.checkValidity()) { msg.className = 'form-msg err'; msg.textContent = form.dataset.err; return; }
     var what = Array.prototype.map.call(form.querySelectorAll('input[name="what"]:checked'), function (c) { return c.dataset.label; });
     var lines = [text, '', '---'];
     if (what.length) lines.push(what.join(', '));
