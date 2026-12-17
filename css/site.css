@@ -755,3 +755,43 @@ html.pk-open { overflow: hidden; }
   .panes .pane.pane-brand { display: flex !important; }
 }
 @media (min-width: 601px) and (max-width: 1080px) { .panes .pane.pane-brand:nth-child(3), .panes .pane:nth-child(3) { display: none !important; } }
+
+/* ---- Type scale like Pentagram: calmer, smaller, consistent ---- */
+body { font-size: 17px; }
+.h-xl { font-size: clamp(40px, 5vw, 72px); letter-spacing: -.035em; line-height: 1; }
+.h-l { font-size: clamp(32px, 3.8vw, 54px); letter-spacing: -.03em; line-height: 1.04; }
+.h-m { font-size: clamp(26px, 2.6vw, 38px); letter-spacing: -.025em; line-height: 1.08; }
+.h-s { font-size: clamp(20px, 1.6vw, 24px); }
+.lead { font-size: clamp(17px, 1.3vw, 20px); line-height: 1.5; }
+.hero { padding: clamp(48px, 6vw, 88px) 0 clamp(32px, 4vw, 56px); }
+.sec { padding: clamp(64px, 8vw, 112px) 0; }
+.ix-name { font-size: clamp(34px, 4.4vw, 64px); letter-spacing: -.035em; }
+.ix { padding: 20px 0 22px; }
+.ix-arrow { width: 46px; height: 46px; }
+.cta h2 { font-size: clamp(32px, 4vw, 56px); }
+.cta p { font-size: 17px; }
+.ft-big { font-size: clamp(34px, 3.6vw, 48px); }
+.client-head h2, .client-txt h2 { font-size: clamp(28px, 2.8vw, 40px); }
+.card h3, .sv-txt h3 { font-size: 20px; }
+.plan h3 { font-size: 22px; } .price { font-size: 44px; }
+.steps-inline h3 { font-size: 18px; }
+.feat h3 { font-size: 19px; }
+.pb-aa { font-size: clamp(80px, 9vw, 140px); }
+.nav a { font-size: 15px; }
+
+/* ---- Mobile menu: clear separate buttons ---- */
+@media (max-width: 960px) {
+  .hd.open .nav { padding-bottom: 26px; max-height: calc(100svh - 72px); overflow: auto; }
+  .hd.open .nav a { font-size: 20px; padding: 14px 0; font-family: var(--body); font-weight: 500; letter-spacing: -.01em; }
+  .hd.open .nav .nav-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 20px; }
+  .hd.open .nav .nav-extra a.btn { font-size: 15px; padding: 14px 16px; border-bottom: 0; justify-content: center; border-radius: 99px; }
+  .hd.open .nav .nav-extra a.btn:not(.btn-line) { background: var(--ink); color: #fff; }
+  .hd.open .nav .nav-extra a.btn-line { border: 1px solid var(--ink) !important; background: #fff; color: var(--ink); }
+}
+/* Home clients: three equal tiles */
+@media (min-width: 800px) { .work3 { grid-template-columns: repeat(3, 1fr); } }
+.work3 .case-img { aspect-ratio: 4 / 5; border-radius: 0; }
+.work3 .case-cap h3 { font-size: 18px; font-weight: 500; font-family: var(--body); }
+/* Calmer contact band */
+.cta { padding: clamp(32px, 4.5vw, 56px) clamp(24px, 4vw, 56px); border-radius: 20px; }
+.cta h2 { font-size: clamp(28px, 3.2vw, 44px); }

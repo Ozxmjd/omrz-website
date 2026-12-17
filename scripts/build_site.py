@@ -467,6 +467,8 @@ def page(lang, key, title, desc, body):
 <meta property="og:description" content="{escape(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{self_url}">
+<meta property="og:image" content="{SITE}/images/og-oneplume.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" sizes="32x32" href="{r}images/oneplume-logo/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="{r}images/oneplume-logo/favicon-64.png">
@@ -540,8 +542,8 @@ def home(lang):
         f'<span class="ix-meta"><p>{d}</p><span class="ix-tag">{tg}</span><span class="ix-arrow">{ARROW}</span></span>'
         f'<span class="ix-peek" aria-hidden="true">{m}</span></a>' for k, n, d, tg, m in rows)
     st = "".join(f'<div><b>{i}</b><span><h3>{a}</h3><p>{b}</p></span></div>' for i, (a, b) in enumerate(steps, 1))
-    photos = [("suki", "suki-field.jpg"), ("casa", "casa-focaccia.jpg"), ("exc", "exc-teapot.jpg")]
-    cs = "".join(f'<a class="case{" wide" if k == "suki" else ""}" href="{href(lang, "work", "#" + k)}"><div class="case-img"><img src="{r}images/clients/{f}" alt="{escape(CLIENTS[k]["name"])}" loading="lazy"></div>'
+    photos = [("suki", "suki-bar.jpg"), ("casa", "casa-focaccia.jpg"), ("exc", "exc-teapot.jpg")]
+    cs = "".join(f'<a class="case" href="{href(lang, "work", "#" + k)}"><div class="case-img"><img src="{r}images/clients/{f}" alt="{escape(CLIENTS[k]["name"])}" loading="lazy"></div>'
                  f'<div class="case-cap"><div><h3>{escape(CLIENTS[k]["short"])}</h3><p>{escape(CLIENTS[k]["reward"])} · {CLIENTS[k]["total"]} {"stempels" if lang == "nl" else "stamps"}</p></div></div></a>'
                  for k, f in photos)
 
@@ -554,7 +556,7 @@ def home(lang):
 </div></section>
 <section class="sec" style="padding-top:0"><div class="wrap">
   <div class="sec-head split"><h2 class="h-l">{kl_h}</h2><p class="lead">{kl_p}</p></div>
-  <div class="work">{cs}</div>
+  <div class="work work3">{cs}</div>
   <p style="margin-top:36px"><a class="btn btn-line" href="{href(lang, "work")}">{kl_b} {ARROW}</a></p>
 </div></section>
 <section id="prijzen" class="sec soft"><div class="wrap split">
@@ -873,7 +875,6 @@ def custom(lang):
   <div class="hero-row"><a class="btn" href="#offerte">{b1} {ARROW}</a><a class="btn btn-line" href="#wat">{b2}</a></div>
 </div></section>
 <section id="wat" class="dark-sec"><div class="wrap"><h2 class="h-m" style="margin-bottom:34px">{what_h}</h2><div class="pgs">{cards}</div></div></section>
-<section class="sec soft"><div class="wrap"><h2 class="h-m" style="margin-bottom:30px">{work_h}</h2><div class="wks">{wk}</div></div></section>
 <section class="sec"><div class="wrap"><h2 class="h-m" style="margin-bottom:36px">{how_h}</h2>
   <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">{hw}</div></div></section>
 <section id="offerte" class="sec soft" style="scroll-margin-top:80px"><div class="wrap split" style="align-items:start">
