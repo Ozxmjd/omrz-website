@@ -348,3 +348,14 @@
   }, { threshold: 0.45 });
   io.observe(st);
 })();
+
+// Telefoon: meet kop en klantenband zodat de hero precies het eerste scherm vult.
+(function () {
+  var hero = document.querySelector('.hero4'); if (!hero) return;
+  function fit() {
+    var h = document.querySelector('header'), b = document.querySelector('.band');
+    if (h) hero.style.setProperty('--hdr-h', h.offsetHeight + 'px');
+    if (b) hero.style.setProperty('--band-h', b.offsetHeight + 'px');
+  }
+  fit(); window.addEventListener('resize', fit);
+})();

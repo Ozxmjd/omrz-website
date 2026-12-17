@@ -1018,3 +1018,12 @@ body { font-size: 17px; }
   .pn-c { width: 92%; } .pn-c .wp-hd { padding: 5px 6px; gap: 5px; } .pn-c .wp-logo { width: 20px; height: 20px; } .pn-c .wp-name { font-size: 9px; }
   .pn-c .wp-fields, .pn-c .wp-qr { display: none; }
 }
+/* Telefoon: eerste scherm eindigt precies bij de klantenband */
+@media (max-width: 600px) {
+  .hero4 { display: flex; flex-direction: column; justify-content: center; min-height: calc(100svh - var(--hdr-h, 73px) - var(--band-h, 142px)); padding-top: 12px; padding-bottom: 18px; }
+  .frame3 { height: clamp(250px, calc(100svh - 440px), 340px); flex: none; }
+  .hero4 .cap3 { height: 64px; min-height: 64px; overflow: hidden; }
+}
+/* Website-slides: donkere ondergrond zodat de wazige rand niet licht wordt */
+.sl3-arland, .sl3-vdberg, .sl3-dash { background: #101012; }
+.sl3 > img.sl-bg { inset: -15%; width: 130%; height: 130%; filter: blur(30px) brightness(.55) saturate(1.1); transform: translateZ(0); }

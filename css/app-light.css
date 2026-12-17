@@ -1,0 +1,43 @@
+/* OnePlume huisstijl voor inloggen, aanmelden, wachtwoord en abonnement.
+   Alleen uiterlijk: wit, zwart en neon, zoals de website. Geen logica. */
+:root {
+  --bg: #f4f4f1; --text: #0b0b0c; --muted: #67676d; --pearl: #2b2b2e;
+  --card: #ffffff; --border: #e8e8e4; --border-strong: #d6d6d0;
+  --font: "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --neon: #d6ff7a;
+}
+html { color-scheme: light; }
+body { background: var(--bg); color: var(--text); }
+body::before { display: none !important; }
+h1, h2, .amount, .auth-card h1 { font-family: "Bricolage Grotesque", var(--font); color: var(--text); }
+.brand, .brand .brand-word span { color: var(--text) !important; }
+.brand-mark-on-dark { display: none !important; } .brand-mark-on-light { display: block !important; }
+.auth-card, .plan, .glass { background: #fff !important; border: 1px solid var(--border) !important; box-shadow: 0 1px 0 rgba(0,0,0,.03), 0 30px 70px -40px rgba(0,0,0,.25) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.plan.featured { border-color: var(--text) !important; }
+.plan.featured::before { display: none; }
+.auth-badge { background: var(--neon) !important; border-color: transparent !important; color: var(--text) !important; }
+.benefits { background: var(--bg) !important; }
+.field label { color: var(--pearl); }
+.field input, .code-boxes input { color: var(--text) !important; caret-color: var(--text) !important; background: #fff !important; border-color: var(--border-strong) !important; }
+.field input::placeholder { color: #a3a3a0 !important; }
+.field input:focus, .code-boxes input:focus { border-color: var(--text) !important; box-shadow: 0 0 0 3px rgba(214,255,122,.7) !important; background: #fff !important; }
+.code-boxes input.filled { border-color: var(--text) !important; }
+.check-row input { accent-color: var(--text) !important; }
+.check-row a, .auth-alt a, .auth-hint a, .foot a, .feature-list li.hl, .amount { color: var(--text) !important; }
+.link-muted:hover, .auth-back a:hover, .back-link:hover, .link-btn:hover:not(:disabled) { color: var(--text) !important; }
+.btn-primary { background: var(--text) !important; color: #fff !important; }
+.btn-primary:hover { box-shadow: 0 12px 30px -10px rgba(0,0,0,.45) !important; }
+.btn-outline { color: var(--text) !important; border-color: var(--text) !important; background: transparent !important; }
+.btn-outline:hover { background: var(--text) !important; color: #fff !important; }
+.btn-primary .spinner { border-color: rgba(255,255,255,.35) !important; border-top-color: #fff !important; }
+.btn-outline .spinner { border-color: rgba(0,0,0,.2) !important; border-top-color: var(--text) !important; }
+.auth-msg.error, .msg.error, .phase.expired { color: #b91c1c !important; background: #fef2f2 !important; border-color: #fecaca !important; }
+.auth-msg.ok, .msg.ok { color: #3f5f00 !important; background: #f3ffd9 !important; border-color: #cdeb8b !important; }
+.pw-rules li.done { color: #3f5f00 !important; }
+.pw-toggle:hover { color: var(--text) !important; background: var(--bg) !important; }
+.auth-icon, .verify-ic { background: var(--neon) !important; border-color: transparent !important; color: var(--text) !important; }
+.auth-icon svg, .verify-ic svg { stroke: var(--text) !important; }
+.billing-inner { background: #fff !important; border-color: var(--border) !important; }
+.billing button { color: var(--muted); }
+.billing button.active { color: #fff !important; background: var(--text) !important; }
+.badge-pop { background: var(--neon) !important; color: var(--text) !important; }
