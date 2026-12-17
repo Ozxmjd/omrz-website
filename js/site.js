@@ -309,3 +309,28 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else if (!openW) start(); });
   render(); start();
 })();
+
+// Maatwerk: quote form opens the mail app with everything filled in; service cards preselect a chip.
+(function () {
+  'use strict';
+  var form = document.getElementById('quoteForm');
+  if (!form) return;
+  var msg = form.querySelector('.form-msg');
+  function pick(v) { var b = form.querySelector('input[name="what"][value="' + v + '"]'); if (b) b.checked = true; }
+  document.querySelectorAll('.sv-link[data-want]').forEach(function (a) { a.addEventListener('click', function () { pick(a.dataset.want); }); });
+  var want = new URLSearchParams(location.search).get('dienst'); if (want) pick(want.replace(/[^a-z]/g, ''));
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (form.website.value) return;
+    var name = form.name.value.trim(), email = form.email.value.trim(), text = form.message.value.trim();
+    if (!name || !email || !text || !form.email.checkValidity()) { msg.className = 'form-msg err'; msg.textContent = form.dataset.err; return; }
+    var what = Array.prototype.map.call(form.querySelectorAll('input[name="what"]:checked'), function (c) { return c.dataset.label; });
+    var lines = [text, '', '---'];
+    if (what.length) lines.push(what.join(', '));
+    [['business'], ['branche'], ['site'], ['when'], ['budget']].forEach(function (k) { var v = form[k[0]].value.trim(); if (v) lines.push(form.querySelector('label[for="' + form[k[0]].id + '"]').textContent + ': ' + v); });
+    lines.push(name, email); if (form.phone.value.trim()) lines.push(form.phone.value.trim());
+    var subject = form.dataset.subject + (what.length ? ': ' + what.join(', ') : '');
+    msg.className = 'form-msg ok'; msg.textContent = form.dataset.ok;
+    window.location.href = 'mailto:info@oneplume.nl?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
+  });
+})();

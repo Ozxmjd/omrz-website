@@ -31,7 +31,7 @@ T = {
   "ft_links_company": [("work", "Klanten"), ("about", "Over OnePlume"), ("contact", "Contact")],
   "ft_legal_links": [("privacy.html", "Privacybeleid"), ("voorwaarden.html", "Algemene voorwaarden"),
                      ("verwerkersovereenkomst.html", "Verwerkersovereenkomst")],
-  "ft_products_links": [("stamp", "Stempelkaart & cadeaubonnen"), ("agents", "AI-klantenservice"), ("custom", "Websites & software")],
+  "ft_products_links": [("stamp", "Stempelkaart & cadeaubonnen"), ("agents", "AI-klantenservice"), ("custom", "Websites, merk & software")],
   "kvk": "KvK 91325692 · Haarlemmerstraat 168A, Leiden",
  },
  "en": {
@@ -43,7 +43,7 @@ T = {
   "ft_links_company": [("work", "Clients"), ("about", "About OnePlume"), ("contact", "Contact")],
   "ft_legal_links": [("privacy.html", "Privacy policy"), ("voorwaarden.html", "Terms and conditions"),
                      ("verwerkersovereenkomst.html", "Data processing agreement")],
-  "ft_products_links": [("stamp", "Stamp card & gift cards"), ("agents", "AI customer service"), ("custom", "Websites & software")],
+  "ft_products_links": [("stamp", "Stamp card & gift cards"), ("agents", "AI customer service"), ("custom", "Websites, brand & software")],
   "kvk": "Chamber of Commerce 91325692 · Haarlemmerstraat 168A, Leiden",
  },
 }
@@ -505,7 +505,7 @@ def home(lang):
         rows = [
             ("stamp", "Stempelkaart", "Stempelkaart en cadeaubonnen in Apple en Google Wallet. Klanten sparen zonder app.", "Vanaf €34,99 p/m", wp("suki", lang, r)),
             ("agents", "AI-agents", "Een AI-medewerker die opneemt, vragen beantwoordt en afspraken inplant. Dag en nacht.", "Nieuw", call_mock(lang, "Jouw zaak", r)),
-            ("custom", "Maatwerk", "Websites, dashboards en software, precies op maat van jouw zaak.", "Op aanvraag", dash_mock(lang)),
+            ("custom", "Maatwerk", "Websites, webshops, merkidentiteit, dashboards en software. Op maat, met een offerte vooraf.", "Offerte", dash_mock(lang)),
         ]
         rl_h = "Zo ziet het eruit aan de Singel."
         rl_p = "Bij Casa di David in Amsterdam sparen klanten voor een gratis focaccia. De kaart staat in hun Wallet, met de gouden David-kop als stempel."
@@ -521,7 +521,7 @@ def home(lang):
         rows = [
             ("stamp", "Stamp card", "Stamp cards and gift cards in Apple and Google Wallet. Customers collect without an app.", "From €34.99 / month", wp("suki", lang, r)),
             ("agents", "AI agents", "AI staff that pick up, answer questions and book appointments. Day and night.", "New", call_mock(lang, "Your business", r)),
-            ("custom", "Custom work", "Websites, dashboards and software, built around how your business works.", "On request", dash_mock(lang)),
+            ("custom", "Custom work", "Websites, online shops, brand identity, dashboards and software. Made to measure, quoted up front.", "Quote", dash_mock(lang)),
         ]
         rl_h = "This is what it looks like on the Singel."
         rl_p = "At Casa di David in Amsterdam, customers collect towards a free focaccia. The card lives in their Wallet, with the golden David head as the stamp."
@@ -743,45 +743,125 @@ def agents(lang):
 
 
 def custom(lang):
-    if lang == "nl":
-        h1, lead = "Gebouwd rond hoe jij werkt.", "Websites, merkidentiteit, dashboards, koppelingen en software op maat. Voor zaken die meer nodig hebben dan een standaardpakket."
-        b1 = "Vraag een offerte aan"
-        items = [("Websites", "Snelle, verzorgde websites die passen bij je merk en goed vindbaar zijn. Voor websites werken we onder de naam PlumeStudio.", ("plumestudio.eu", "https://plumestudio.eu")),
-                 ("Merkidentiteit", "Een logo, kleuren, typografie en uitstraling die kloppen, van je gevel tot je stempelkaart.", None),
-                 ("Dashboards", "Al je cijfers op één scherm: omzet, klanten, reserveringen of voorraad. Live en overzichtelijk.", None),
-                 ("Software op maat", "Interne tools, klantportalen en apps die precies doen wat jouw zaak nodig heeft.", None),
-                 ("Koppelingen en automatisering", "Systemen die met elkaar praten, zodat jij minder overtypt en minder mist.", None)]
-        how_h = "Zo werken we."
+    r = root(lang)
+    nl = lang == "nl"
+    if nl:
+        h1 = "Websites, software en merken op maat."
+        lead = "Alles wat jouw zaak online nodig heeft, onder één dak. We ontwerpen en bouwen het zelf, in onze eigen code, en blijven bereikbaar als het draait."
+        b1, b2 = "Vraag een offerte aan", "Bekijk wat we maken"
+        what_h = "Wat we maken."
+        items = [
+            ("web", "Websites", "Snelle, verzorgde websites in jouw huisstijl. Goed vindbaar in Google en makkelijk te bewerken.",
+             ["Ontwerp en bouw op maat", "Mobiel, snel en vindbaar", "Hosting en onderhoud geregeld"], "web-arland.jpg"),
+            ("shop", "Webshops", "Verkoop online met een webshop die past bij je merk, met betalen via iDEAL en kaart.",
+             ["Producten, voorraad en bestellingen", "iDEAL, creditcard en Apple Pay", "Koppeling met je stempelkaart"], None),
+            ("brand", "Merkidentiteit", "Een logo, kleuren, letters en uitstraling die kloppen. Van je gevel tot je stempelkaart.",
+             ["Logo en beeldmerk", "Kleuren en typografie", "Huisstijlgids voor alles"], None),
+            ("dash", "Dashboards", "Al je cijfers op één scherm: omzet, klanten, planning of voorraad. Live en overzichtelijk.",
+             ["Omzet en klanten in één blik", "Planning per team of medewerker", "Op telefoon en laptop"], "dash-helder.jpg"),
+            ("software", "Software op maat", "Interne tools, klantportalen en apps die precies doen wat jouw zaak nodig heeft.",
+             ["Klantportalen en apps", "Planning en administratie", "Gebouwd rond jouw werkwijze"], None),
+            ("auto", "Koppelingen & automatisering", "Systemen die met elkaar praten, zodat je minder overtypt en minder mist.",
+             ["Koppelingen met je kassa of boekhouding", "Automatische mails en herinneringen", "Minder handwerk"], None),
+        ]
+        work_h, how_h = "Recent werk.", "Zo werken we."
+        work = [("web-arland.jpg", "Arland Group", "Website · bouwbedrijf"), ("web-vdberg.jpg", "Van der Berg Advocaten", "Website · advocatenkantoor"),
+                ("dash-helder.jpg", "Dashboard op maat", "Voorbeeld · schoonmaakbedrijf")]
         how = [("Kennismaking", "We horen wat je wilt bereiken en kijken mee naar hoe je nu werkt."),
-               ("Voorstel", "Je krijgt een helder plan met een vaste prijs en planning."),
-               ("Bouwen", "We bouwen in korte stappen en laten je tussendoor alles zien."),
+               ("Offerte", "Je krijgt een helder voorstel met een vaste prijs en planning."),
+               ("Ontwerp en bouw", "We bouwen in korte stappen en laten je tussendoor alles zien."),
                ("Live en onderhoud", "We zetten het live en blijven beschikbaar voor updates en vragen.")]
-        title, desc = "Websites, software en dashboards op maat · OnePlume", "Websites, dashboards, koppelingen en software op maat voor ondernemers. Vaste prijs, heldere planning."
+        q = dict(h="Vraag een offerte aan.", p="Vertel kort wat je zoekt. Je krijgt binnen één werkdag een reactie, en daarna een voorstel met een vaste prijs.",
+                 what="Wat wil je laten maken?", biz="Bedrijfsnaam", branche="Branche", name="Naam", email="E-mail", phone="Telefoon",
+                 site="Huidige website (als je die hebt)", when="Wanneer wil je live?", when_opts=["Zo snel mogelijk", "Binnen 1 maand", "Binnen 3 maanden", "Geen haast"],
+                 budget="Budget (optioneel)", budget_opts=["Weet ik nog niet", "Tot € 1.000", "€ 1.000 tot € 3.000", "€ 3.000 tot € 7.500", "Meer dan € 7.500"],
+                 msg="Vertel over je project", send="Verstuur aanvraag", ok="Je mailprogramma opent nu met je aanvraag. Verstuur hem daar om het af te ronden.",
+                 err="Vul je naam, e-mail en een korte omschrijving in.")
+        title, desc = "Websites, software en merkidentiteit op maat · OnePlume", "Websites, webshops, merkidentiteit, dashboards en software op maat voor ondernemers. Vraag direct een offerte aan."
     else:
-        h1, lead = "Built around how you work.", "Websites, brand identity, dashboards, integrations and custom software. For businesses that need more than an off-the-shelf package."
-        b1 = "Request a quote"
-        items = [("Websites", "Fast, polished websites that fit your brand and are easy to find. Our website work runs under the name PlumeStudio.", ("plumestudio.eu", "https://plumestudio.eu")),
-                 ("Brand identity", "A logo, colours, typography and look that fit, from your shopfront to your stamp card.", None),
-                 ("Dashboards", "All your numbers on one screen: revenue, customers, bookings or stock. Live and clear.", None),
-                 ("Custom software", "Internal tools, customer portals and apps that do exactly what your business needs.", None),
-                 ("Integrations and automation", "Systems that talk to each other, so you retype less and miss less.", None)]
-        how_h = "How we work."
+        h1 = "Websites, software and brands, made to measure."
+        lead = "Everything your business needs online, under one roof. We design and build it ourselves, in our own code, and stay reachable once it's live."
+        b1, b2 = "Request a quote", "See what we make"
+        what_h = "What we make."
+        items = [
+            ("web", "Websites", "Fast, polished websites in your branding. Easy to find on Google and easy to edit.",
+             ["Custom design and build", "Mobile, fast and findable", "Hosting and maintenance sorted"], "web-arland.jpg"),
+            ("shop", "Online shops", "Sell online with a shop that fits your brand, with iDEAL and card payments.",
+             ["Products, stock and orders", "iDEAL, credit card and Apple Pay", "Linked to your stamp card"], None),
+            ("brand", "Brand identity", "A logo, colours, type and look that fit. From your shopfront to your stamp card.",
+             ["Logo and mark", "Colours and typography", "Brand guide for everything"], None),
+            ("dash", "Dashboards", "All your numbers on one screen: revenue, customers, schedules or stock. Live and clear.",
+             ["Revenue and customers at a glance", "Schedules per team or employee", "On phone and laptop"], "dash-helder.jpg"),
+            ("software", "Custom software", "Internal tools, customer portals and apps that do exactly what your business needs.",
+             ["Customer portals and apps", "Scheduling and admin", "Built around how you work"], None),
+            ("auto", "Integrations & automation", "Systems that talk to each other, so you retype less and miss less.",
+             ["Links with your till or accounting", "Automatic emails and reminders", "Less manual work"], None),
+        ]
+        work_h, how_h = "Recent work.", "How we work."
+        work = [("web-arland.jpg", "Arland Group", "Website · construction"), ("web-vdberg.jpg", "Van der Berg Advocaten", "Website · law firm"),
+                ("dash-helder.jpg", "Custom dashboard", "Example · cleaning company")]
         how = [("Intro", "We listen to what you want to achieve and look at how you work today."),
-               ("Proposal", "You get a clear plan with a fixed price and timeline."),
-               ("Build", "We build in short steps and show you everything along the way."),
+               ("Quote", "You get a clear proposal with a fixed price and timeline."),
+               ("Design and build", "We build in short steps and show you everything along the way."),
                ("Live and support", "We launch it and stay available for updates and questions.")]
-        title, desc = "Custom websites, software and dashboards · OnePlume", "Custom websites, dashboards, integrations and software for businesses. Fixed price, clear timeline."
-    it = "".join(f'<div><h3>{a}</h3><p>{b}</p>{f"<p><a href=\"{l[1]}\" rel=\"noopener\">{l[0]} ↗</a></p>" if l else ""}</div>' for a, b, l in items)
+        q = dict(h="Request a quote.", p="Tell us briefly what you need. You'll hear back within one working day, followed by a proposal with a fixed price.",
+                 what="What would you like us to make?", biz="Business name", branche="Industry", name="Name", email="Email", phone="Phone",
+                 site="Current website (if you have one)", when="When do you want to go live?", when_opts=["As soon as possible", "Within 1 month", "Within 3 months", "No rush"],
+                 budget="Budget (optional)", budget_opts=["Not sure yet", "Up to €1,000", "€1,000 to €3,000", "€3,000 to €7,500", "More than €7,500"],
+                 msg="Tell us about your project", send="Send request", ok="Your email app is opening with your request. Send it there to finish.",
+                 err="Please fill in your name, email and a short description.")
+        title, desc = "Custom websites, software and brand identity · OnePlume", "Custom websites, online shops, brand identity, dashboards and software for businesses. Request a quote right away."
+
+    def visual(k, img):
+        if img:
+            return f'<div class="sv-img"><img src="{r}images/clients/{img}" alt="" loading="lazy"></div>'
+        inner = {
+            "shop": site_mock(), "software": f'<div style="width:100%">{dash_mock(lang)}</div>', "auto": call_mock(lang, "Jouw zaak" if nl else "Your business", r),
+            "brand": ('<div class="kit"><div class="kit-type"><span class="aa">Aa</span><span class="kit-l">Display · Body</span></div>'
+                      '<div class="kit-sw"><i style="background:#0b0b0c"></i><i style="background:#f4efe6"></i><i style="background:#c9a45c"></i><i style="background:#d6ff7a"></i><i style="background:#2f4a3a"></i></div></div>'),
+        }[k]
+        bg = {"shop": "var(--neon)", "software": "#e9e8e3", "auto": "var(--ink)", "brand": "#2b2b2e"}[k]
+        return f'<div class="sv-img sv-mock" style="background:{bg}"><div class="sv-in">{inner}</div></div>'
+
+    cards = "".join(
+        f'<article class="sv" id="{k}">{visual(k, img)}<div class="sv-txt"><h3>{escape(t)}</h3><p>{escape(d)}</p>'
+        f'<ul>{"".join(f"<li>{escape(x)}</li>" for x in bl)}</ul>'
+        f'<a class="sv-link" href="#offerte" data-want="{k}">{"Offerte voor" if nl else "Quote for"} {escape(t.lower() if nl else t.lower())} {ARROW}</a></div></article>'
+        for k, t, d, bl, img in items)
+    wk = "".join(f'<figure class="wk"><div class="wk-img"><img src="{r}images/clients/{i}" alt="{escape(n)}" loading="lazy"></div><figcaption><b>{escape(n)}</b><span>{escape(m)}</span></figcaption></figure>' for i, n, m in work)
     hw = "".join(f'<div class="card"><div class="step-n">{i}</div><h3>{a}</h3><p>{b}</p></div>' for i, (a, b) in enumerate(how, 1))
-    body = f'''<section class="hero"><div class="wrap split">
-  <div><h1 class="h-l">{h1}</h1><p class="lead">{lead}</p>
-  <div class="hero-row"><a class="btn" href="{href(lang, "contact", "?onderwerp=maatwerk")}">{b1} {ARROW}</a></div></div>
-  <figure class="panel" style="min-height:480px"><div class="panel-center">{dash_mock(lang)}</div></figure>
+    chips = "".join(f'<label><input type="checkbox" name="what" value="{k}" data-label="{escape(t)}"><span>{escape(t)}</span></label>' for k, t, *_ in items)
+    when = "".join(f"<option>{escape(o)}</option>" for o in q["when_opts"])
+    bud = "".join(f"<option>{escape(o)}</option>" for o in q["budget_opts"])
+    form = f'''<form class="form card qform" id="quoteForm" novalidate data-ok="{escape(q["ok"])}" data-err="{escape(q["err"])}" data-subject="{"Offerteaanvraag via oneplume.nl" if nl else "Quote request via oneplume.nl"}">
+  <fieldset class="field" style="border:0;padding:0;margin:0"><legend style="font-size:14px;font-weight:600;margin-bottom:8px">{q["what"]}</legend><div class="chips">{chips}</div></fieldset>
+  <div class="grid-2" style="gap:16px">
+    <div class="field"><label for="q-name">{q["name"]}</label><input id="q-name" name="name" autocomplete="name" required></div>
+    <div class="field"><label for="q-biz">{q["biz"]}</label><input id="q-biz" name="business" autocomplete="organization"></div>
+    <div class="field"><label for="q-email">{q["email"]}</label><input id="q-email" name="email" type="email" autocomplete="email" required></div>
+    <div class="field"><label for="q-phone">{q["phone"]}</label><input id="q-phone" name="phone" type="tel" autocomplete="tel"></div>
+    <div class="field"><label for="q-br">{q["branche"]}</label><input id="q-br" name="branche"></div>
+    <div class="field"><label for="q-site">{q["site"]}</label><input id="q-site" name="site" type="url" inputmode="url" placeholder="https://"></div>
+    <div class="field"><label for="q-when">{q["when"]}</label><select id="q-when" name="when">{when}</select></div>
+    <div class="field"><label for="q-bud">{q["budget"]}</label><select id="q-bud" name="budget">{bud}</select></div>
+  </div>
+  <div class="field"><label for="q-msg">{q["msg"]}</label><textarea id="q-msg" name="message" required></textarea></div>
+  <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div class="form-msg" role="status" aria-live="polite"></div>
+  <button class="btn" type="submit">{q["send"]} {ARROW}</button>
+</form>'''
+    body = f'''<section class="hero"><div class="wrap">
+  <h1 class="h-l" style="max-width:15ch">{h1}</h1><p class="lead">{lead}</p>
+  <div class="hero-row"><a class="btn" href="#offerte">{b1} {ARROW}</a><a class="btn btn-line" href="#wat">{b2}</a></div>
 </div></section>
-<section class="sec" style="padding-top:clamp(40px,5vw,72px)"><div class="wrap"><div class="feat">{it}</div></div></section>
-<section class="sec soft"><div class="wrap"><h2 class="h-m" style="margin-bottom:36px">{how_h}</h2>
+<section id="wat" class="sec" style="padding-top:clamp(24px,3vw,40px)"><div class="wrap"><h2 class="h-m" style="margin-bottom:30px">{what_h}</h2><div class="svs">{cards}</div></div></section>
+<section class="sec soft"><div class="wrap"><h2 class="h-m" style="margin-bottom:30px">{work_h}</h2><div class="wks">{wk}</div></div></section>
+<section class="sec"><div class="wrap"><h2 class="h-m" style="margin-bottom:36px">{how_h}</h2>
   <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">{hw}</div></div></section>
-{cta_band(lang)}'''
+<section id="offerte" class="sec soft" style="scroll-margin-top:80px"><div class="wrap split" style="align-items:start">
+  <div><h2 class="h-l">{q["h"]}</h2><p class="lead">{q["p"]}</p><p class="muted" style="margin-top:28px">{"Liever direct mailen?" if nl else "Prefer email?"}<br><a href="mailto:info@oneplume.nl" style="font:600 22px var(--display);color:var(--ink)">info@oneplume.nl</a></p></div>
+  {form}
+</div></section>'''
     return page(lang, "custom", title, desc, body)
 
 

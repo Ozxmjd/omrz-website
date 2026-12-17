@@ -642,3 +642,42 @@ html.pk-open { overflow: hidden; }
 @keyframes chOut { from { transform: none; opacity: 1; } to { transform: rotateX(90deg); opacity: 0; } }
 .hero2 .filter .word-t.leave, .hero2 .filter .word-t.enter { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .word-t .ch.in, .word-t .ch.out { animation: none; } }
+
+/* Product index: the preview opens inside the row, never over other text */
+@media (min-width: 1000px) {
+  .ix { grid-template-columns: auto 1fr; row-gap: 0; }
+  .ix-peek { display: grid !important; position: static !important; grid-column: 1 / -1; width: auto !important; transform: none !important; opacity: 0 !important; max-height: 0; overflow: hidden; justify-items: end; padding: 0 70px 0 0; transition: max-height .55s cubic-bezier(.2, .8, .2, 1), opacity .35s, padding .55s cubic-bezier(.2, .8, .2, 1) !important; pointer-events: none; }
+  .ix:hover .ix-peek, .ix:focus-visible .ix-peek { opacity: 1 !important; max-height: 460px; padding: 26px 70px 8px 0; }
+  .ix-peek > * { width: 320px; max-width: 320px; transform: rotate(-2deg); }
+  .ix-peek .dash { width: 420px; max-width: 420px; }
+}
+
+/* Maatwerk: services */
+.svs { display: grid; gap: 22px; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .svs { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .svs { grid-template-columns: repeat(3, 1fr); } }
+.sv { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: #fff; display: flex; flex-direction: column; scroll-margin-top: 90px; }
+.sv-img { aspect-ratio: 16 / 10; position: relative; overflow: hidden; background: var(--soft); }
+.sv-img > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+.sv:hover .sv-img > img { transform: scale(1.03); }
+.sv-mock { display: grid; place-items: center; }
+.sv-in { width: 78%; max-width: 340px; display: grid; place-items: center; transform: scale(.86); }
+.sv-in .kit { width: 100%; }
+.sv-txt { padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.sv-txt h3 { font-size: 24px; letter-spacing: -.02em; line-height: 1.15; }
+.sv-txt p { margin: 0; color: var(--grey); font-size: 16px; }
+.sv-txt ul { list-style: none; padding: 0; margin: 4px 0 6px; display: grid; gap: 7px; font-size: 15px; }
+.sv-txt li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; }
+.sv-txt li::before { content: ""; width: 14px; height: 14px; margin-top: 4px; border-radius: 99px; background: var(--neon) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-5' fill='none' stroke='%230b0b0c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px; }
+.sv-link { margin-top: auto; font-weight: 600; font-size: 15px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.sv-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.wks { display: grid; gap: 22px; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .wks { grid-template-columns: repeat(3, 1fr); } }
+.wk { margin: 0; }
+.wk-img { aspect-ratio: 16 / 10; border-radius: var(--radius); overflow: hidden; background: #e9e8e3; box-shadow: 0 30px 60px -40px rgba(0, 0, 0, .4); }
+.wk-img img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.wk figcaption { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; font-size: 15px; }
+.wk figcaption span { color: var(--grey); }
+.field select { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%230b0b0c' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 14px center no-repeat; padding-right: 40px; }
+.field { min-width: 0; } .field input, .field select, .field textarea { min-width: 0; max-width: 100%; } .qform .grid-2 > * { min-width: 0; }
+.chips input { width: 1px !important; height: 1px; padding: 0; border: 0; }
