@@ -19,28 +19,28 @@ ARROW = ('<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><pa
 
 # page key -> file name (same in both languages)
 FILES = {"home": "index.html", "stamp": "stempelkaart.html", "agents": "ai-agents.html",
-         "custom": "maatwerk.html", "work": "werk.html", "about": "over.html", "contact": "contact.html"}
+         "custom": "maatwerk.html", "work": "klanten.html", "about": "over.html", "contact": "contact.html"}
 
 T = {
  "nl": {
-  "nav": [("stamp", "Stempelkaart"), ("agents", "AI-agents"), ("custom", "Maatwerk"), ("work", "Werk"), ("about", "Over")],
+  "nav": [("stamp", "Stempelkaart"), ("agents", "AI-agents"), ("custom", "Maatwerk"), ("work", "Klanten"), ("about", "Over")],
   "login": "Inloggen", "cta": "Neem contact op", "menu": "Menu", "skip": "Naar de inhoud",
   "switch": "EN", "switch_label": "Switch to English",
   "ft_tag": "Software voor ondernemers.",
   "ft_products": "Producten", "ft_company": "OnePlume", "ft_legal": "Juridisch",
-  "ft_links_company": [("work", "Werk"), ("about", "Over OnePlume"), ("contact", "Contact")],
+  "ft_links_company": [("work", "Klanten"), ("about", "Over OnePlume"), ("contact", "Contact")],
   "ft_legal_links": [("privacy.html", "Privacybeleid"), ("voorwaarden.html", "Algemene voorwaarden"),
                      ("verwerkersovereenkomst.html", "Verwerkersovereenkomst")],
   "ft_products_links": [("stamp", "Stempelkaart & cadeaubonnen"), ("agents", "AI-klantenservice"), ("custom", "Websites & software")],
   "kvk": "KvK 91325692 · Haarlemmerstraat 168A, Leiden",
  },
  "en": {
-  "nav": [("stamp", "Stamp card"), ("agents", "AI agents"), ("custom", "Custom work"), ("work", "Work"), ("about", "About")],
+  "nav": [("stamp", "Stamp card"), ("agents", "AI agents"), ("custom", "Custom work"), ("work", "Clients"), ("about", "About")],
   "login": "Log in", "cta": "Get in touch", "menu": "Menu", "skip": "Skip to content",
   "switch": "NL", "switch_label": "Naar Nederlands",
   "ft_tag": "Software for business owners.",
   "ft_products": "Products", "ft_company": "OnePlume", "ft_legal": "Legal (Dutch)",
-  "ft_links_company": [("work", "Work"), ("about", "About OnePlume"), ("contact", "Contact")],
+  "ft_links_company": [("work", "Clients"), ("about", "About OnePlume"), ("contact", "Contact")],
   "ft_legal_links": [("privacy.html", "Privacy policy"), ("voorwaarden.html", "Terms and conditions"),
                      ("verwerkersovereenkomst.html", "Data processing agreement")],
   "ft_products_links": [("stamp", "Stamp card & gift cards"), ("agents", "AI customer service"), ("custom", "Websites & software")],
@@ -56,6 +56,61 @@ def href(lang, key, anchor=""):
 
 def root(lang):
     return "" if lang == "nl" else "../"
+
+
+# ---------------------------------------------------------------- real clients
+CLIENTS = {
+ "suki": dict(name="Suki Matcha Club", short="Suki", logo="suki-logo.png", pc="#FBF2E0", tc="#1f2a19", sc="#ffffff",
+              strip="url({r}images/clients/suki-strip.jpg) center / cover", dim=0, total=7, start=3, img_stamps=True,
+              simg="suki-stamp.png", sfill="transparent", card="Matcha Member", reward="Free Matcha", hi="HI SANNE!"),
+ "casa": dict(name="Casa Di David Deli", short="Casa di David", logo="casa-logo.png", pc="#ffffff", tc="#111111", sc="#c9a45c",
+              strip="url({r}images/clients/casa-logo.png) 50% 30% / 70% no-repeat, #11121c", dim=.55, total=10, start=5, img_stamps=False,
+              simg="casa-stamp.jpg", sfill="#ffffff", card="Stempelkaart", reward="Gratis Focaccia", hi="HI DAAN!"),
+ "exc": dict(name="EXCLUSIVITHEE", short="Exclusivithee", logo="exc-logo.jpg", pc="#ffffff", tc="#111111", sc="#ffffff",
+             strip="url({r}images/clients/exc-strip.png) center / cover, #fff", dim=.4, total=9, start=3, img_stamps=False,
+             simg="exc-logo.jpg", sfill="#96a59e", card="Stampscard", reward="Free Drink", hi="HI NOOR!"),
+ "cutea": dict(name="Cutea", short="Cutea", logo="cutea-logo.png", pc="#f6d8d5", tc="#111111", sc="#c9a45c",
+               strip="url({r}images/clients/cutea-strip.jpg) center / cover", dim=.42, total=9, start=4, img_stamps=False,
+               simg="cutea-logo.png", sfill="#ffffff", card="Stempelkaart", reward="Free drink", hi="HI LISA!"),
+}
+CLIENT_ORDER = ["casa", "suki", "exc", "cutea"]
+
+
+def wp(key, lang, r="", done=None, cls=""):
+    c = CLIENTS[key]
+    done = c["start"] if done is None else done
+    lab_card, lab_rew = ("Kaart", "Beloning") if lang == "nl" else ("Card", "Reward")
+    simg = f"url(/images/clients/{c['simg']})"
+    stamps = "".join(f'<span class="wp-s{" on" if i < done else ""}"></span>' for i in range(c["total"]))
+    style = (f'--pc:{c["pc"]};--tc:{c["tc"]};--sc:{c["sc"]};--simg:{simg};--sfill:{c["sfill"]}')
+    return (f'<div class="wp{" img-stamps" if c["img_stamps"] else ""}{(" " + cls) if cls else ""}" style="{style}" data-client="{key}" '
+            f'data-done="{done}" data-total="{c["total"]}" data-name="{escape(c["name"])}" data-reward="{escape(c["reward"])}" '
+            f'data-logo="{r}images/clients/{c["logo"]}" role="img" aria-label="{escape(c["name"])}: {done}/{c["total"]}">'
+            f'<div class="wp-hd"><img class="wp-logo" src="{r}images/clients/{c["logo"]}" alt=""><span class="wp-name">{escape(c["name"])}</span><span class="wp-hi">{c["hi"]}</span></div>'
+            f'<div class="wp-strip" style="background:{c["strip"].format(r=r)};--dim:{c["dim"]}"><div class="wp-stamps">{stamps}</div></div>'
+            f'<div class="wp-fields"><div><small>{lab_card}</small><span>{escape(c["card"])}</span></div>'
+            f'<div><small>{lab_rew}</small><span>{escape(c["reward"])}</span></div><div class="wp-count"><small>&nbsp;</small><span class="wp-n">{done}/{c["total"]}</span></div></div>'
+            f'<div class="wp-qr"><img src="{r}images/clients/qr.svg" alt=""><div class="wp-n2">{done}/{c["total"]}</div></div></div>')
+
+
+def phone(lang, r=""):
+    cards = []
+    for i, k in enumerate(CLIENT_ORDER):
+        cards.append(wp(k, lang, r, cls=("" if i == 0 else ("peek" if i == 1 else "back"))))
+    t_ok = "Stempel erbij! Nog {left} tot je {reward}." if lang == "nl" else "Stamp added! {left} more until your {reward}."
+    t_full = "Kaart vol! Je {reward} staat klaar." if lang == "nl" else "Card full! Your {reward} is ready."
+    now = "nu" if lang == "nl" else "now"
+    return (f'<div class="phone-wrap"><div class="phone"><div class="phone-screen"><span class="phone-time">09:41</span><span class="phone-title">Wallet</span>'
+            f'<div class="toast" id="toast" aria-live="polite" data-ok="{escape(t_ok)}" data-full="{escape(t_full)}"><img alt="" id="toastImg" src="{r}images/clients/casa-logo.png">'
+            f'<div><small>{now}</small><b id="toastName">Casa Di David Deli</b><span id="toastText"></span></div></div>'
+            f'<div class="deck" id="deck">{"".join(cards)}</div></div></div></div>')
+
+
+def band(lang, r=""):
+    label = "Zij sparen al met OnePlume" if lang == "nl" else "Already collecting with OnePlume"
+    items = "".join(f'<span class="mq"><img src="{r}images/clients/{CLIENTS[k]["logo"]}" alt="">{escape(CLIENTS[k]["short"])}</span>' for k in CLIENT_ORDER)
+    return (f'<section class="band"><div class="wrap band-in"><span class="band-label">{label}</span>'
+            f'<div class="marquee"><div class="marquee-track">{items * 4}</div></div></div></section>')
 
 
 # ---------------------------------------------------------------- mocks
@@ -80,8 +135,8 @@ def pass_mock(name="Kofi", color="#1d3b2a", reward="Gratis cappuccino", done=6, 
 def gift_mock(lang):
     lbl, sub, foot = ("Saldo", "Cadeaubon van Sanne", "Deels gebruikt") if lang == "nl" else ("Balance", "Gift card from Sanne", "Partly used")
     amt = "€ 32,50" if lang == "nl" else "€32.50"
-    return (f'<div class="pass" style="background:#3b2430" role="img" aria-label="Lune gift card">'
-            f'<div class="pass-top"><span class="pass-logo">Lune</span><span>{sub}</span></div>'
+    return (f'<div class="pass" style="background:#3b2430" role="img" aria-label="Gift card">'
+            f'<div class="pass-top"><span class="pass-logo">{"Jouw zaak" if lang == "nl" else "Your shop"}</span><span>{sub}</span></div>'
             f'<div class="pass-label">{lbl}</div><div class="pass-reward" style="font:700 38px var(--display);letter-spacing:-.03em">{amt}</div>'
             f'<div class="pass-qr"></div><div class="pass-foot"><span>{foot}</span><span>Apple · Google Wallet</span></div></div>')
 
@@ -218,61 +273,65 @@ def home(lang):
     r = root(lang)
     if lang == "nl":
         h1 = "De tools achter goede zaken."
-        lead = ("OnePlume bouwt digitale stempelkaarten, AI-medewerkers die de telefoon opnemen en websites en software op maat. "
-                "Voor cafés, salons, winkels en alles daartussen.")
-        b1, b2, note = "Neem contact op", "Bekijk het werk", "Uit Leiden, voor heel Nederland."
+        lead = ("OnePlume bouwt digitale stempelkaarten en cadeaubonnen, AI-medewerkers die de telefoon opnemen en websites en software op maat. "
+                "Voor cafés, delis, salons en winkels.")
+        b1, b2, note = "Neem contact op", "Bekijk onze klanten", "Uit Leiden, voor heel Nederland."
         rows = [
-            ("stamp", "Stempelkaart", "Stempelkaart en cadeaubonnen in Apple en Google Wallet. Klanten sparen zonder app.", "Vanaf €34,99 p/m", pass_mock(lang=lang)),
-            ("agents", "AI-agents", "Een AI-medewerker die opneemt, vragen beantwoordt en afspraken inplant. Dag en nacht.", "Nieuw", call_mock(lang, r=r)),
+            ("stamp", "Stempelkaart", "Stempelkaart en cadeaubonnen in Apple en Google Wallet. Klanten sparen zonder app.", "Vanaf €34,99 p/m", wp("suki", lang, r)),
+            ("agents", "AI-agents", "Een AI-medewerker die opneemt, vragen beantwoordt en afspraken inplant. Dag en nacht.", "Nieuw", call_mock(lang, "Jouw zaak", r)),
             ("custom", "Maatwerk", "Websites, dashboards en software, precies op maat van jouw zaak.", "Op aanvraag", dash_mock(lang)),
         ]
-        sh_k, sh_h, sh_p = "Eén zaak, alles verbonden", "Zo werkt het samen bij Kofi.", \
-            "Kofi is een conceptkoffiebar die we hebben ontworpen om te laten zien hoe de tools samenwerken. Elke stempel, elke cadeaubon en elk gesprek komt uit in hetzelfde dashboard."
-        caps = [("Wallet-pas", "Stempel 6 van 10"), ("AI-medewerker", "Neemt op in vijf talen"), ("Dashboard", "Alles op één plek")]
-        wk_h, wk_p, wk_b = "Werk", "Conceptmerken die we hebben ontworpen om te laten zien wat we bouwen.", "Alle projecten"
+        rl_h = "Zo ziet het eruit aan de Singel."
+        rl_p = "Bij Casa di David in Amsterdam sparen klanten voor een gratis focaccia. De kaart staat in hun Wallet, met de gouden David-kop als stempel."
+        steps = [("Scan de QR-code", "Op de toonbank staat de code. Eén scan en de kaart staat in de Wallet."),
+                 ("Spaar bij elk bezoek", "Het personeel scant de pas en de stempel verschijnt direct op de telefoon."),
+                 ("Haal je beloning op", "Kaart vol? De klant krijgt een melding en komt terug.")]
+        kl_h, kl_p, kl_b = "Klanten", "Zaken met karakter, en een stempelkaart die daarbij past.", "Alle klanten"
         pr_h, pr_p, pr_b = "Heldere prijzen.", "De stempelkaart begint bij €34,99 per maand en is maandelijks opzegbaar. Jaarlijks betalen bespaart tot 17%. Maatwerk en AI-agents prijzen we per project.", "Bekijk de pakketten"
-        cases = [("kofi", "Kofi", "Koffiebar", "Stempelkaart, website"), ("lune", "Lune Studio", "Nagelsalon", "AI-agent, cadeaubonnen")]
     else:
         h1 = "The tools behind good businesses."
-        lead = ("OnePlume builds digital stamp cards, AI staff that answer the phone, and custom websites and software. "
-                "For cafés, salons, shops and everything in between.")
-        b1, b2, note = "Get in touch", "See the work", "From Leiden, for all of the Netherlands."
+        lead = ("OnePlume builds digital stamp cards and gift cards, AI staff that answer the phone, and custom websites and software. "
+                "For cafés, delis, salons and shops.")
+        b1, b2, note = "Get in touch", "See our clients", "From Leiden, for all of the Netherlands."
         rows = [
-            ("stamp", "Stamp card", "Stamp cards and gift cards in Apple and Google Wallet. Customers collect without an app.", "From €34.99 / month", pass_mock("Kofi", reward="Free cappuccino", lang=lang)),
-            ("agents", "AI agents", "AI staff that pick up, answer questions and book appointments. Day and night.", "New", call_mock(lang, r=r)),
+            ("stamp", "Stamp card", "Stamp cards and gift cards in Apple and Google Wallet. Customers collect without an app.", "From €34.99 / month", wp("suki", lang, r)),
+            ("agents", "AI agents", "AI staff that pick up, answer questions and book appointments. Day and night.", "New", call_mock(lang, "Your business", r)),
             ("custom", "Custom work", "Websites, dashboards and software, built around how your business works.", "On request", dash_mock(lang)),
         ]
-        sh_k, sh_h, sh_p = "One business, everything connected", "How it fits together at Kofi.", \
-            "Kofi is a concept coffee bar we designed to show how the tools work together. Every stamp, gift card and call ends up in the same dashboard."
-        caps = [("Wallet pass", "Stamp 6 of 10"), ("AI staff", "Answers in five languages"), ("Dashboard", "Everything in one place")]
-        wk_h, wk_p, wk_b = "Work", "Concept brands we designed to show what we build.", "All projects"
+        rl_h = "This is what it looks like on the Singel."
+        rl_p = "At Casa di David in Amsterdam, customers collect towards a free focaccia. The card lives in their Wallet, with the golden David head as the stamp."
+        steps = [("Scan the QR code", "The code sits on the counter. One scan and the card is in the Wallet."),
+                 ("Collect on every visit", "Staff scan the pass and the stamp appears on the phone right away."),
+                 ("Claim the reward", "Card full? The customer gets a notification and comes back.")]
+        kl_h, kl_p, kl_b = "Clients", "Businesses with character, and a stamp card to match.", "All clients"
         pr_h, pr_p, pr_b = "Clear pricing.", "The stamp card starts at €34.99 a month and you can cancel monthly. Paying yearly saves up to 17%. Custom work and AI agents are priced per project.", "See the plans"
-        cases = [("kofi", "Kofi", "Coffee bar", "Stamp card, website"), ("lune", "Lune Studio", "Nail salon", "AI agent, gift cards")]
 
     ix = "".join(
         f'<a class="ix" href="{href(lang, k)}"><span class="ix-name">{n}</span>'
         f'<span class="ix-meta"><p>{d}</p><span class="ix-tag">{tg}</span><span class="ix-arrow">{ARROW}</span></span>'
         f'<span class="ix-peek" aria-hidden="true">{m}</span></a>' for k, n, d, tg, m in rows)
+    st = "".join(f'<div><b>{i}</b><span><h3>{a}</h3><p>{b}</p></span></div>' for i, (a, b) in enumerate(steps, 1))
+    photos = [("casa", "casa-focaccia.jpg"), ("suki", "suki-bar.jpg"), ("exc", "exc-teapot.jpg"), ("cutea", "cutea-drink.jpg")]
+    cs = "".join(f'<a class="case" href="{href(lang, "work", "#" + k)}"><div class="case-img"><img src="{r}images/clients/{f}" alt="{escape(CLIENTS[k]["name"])}" loading="lazy"></div>'
+                 f'<div class="case-cap"><div><h3>{escape(CLIENTS[k]["short"])}</h3><p>{escape(CLIENTS[k]["reward"])} · {CLIENTS[k]["total"]} {"stempels" if lang == "nl" else "stamps"}</p></div></div></a>'
+                 for k, f in photos)
 
-    stage = (f'<figure class="panel"><div class="panel-center">{pass_mock(lang=lang) if lang=="nl" else pass_mock(reward="Free cappuccino", lang=lang)}</div><figcaption><b>{caps[0][0]}</b><span>{caps[0][1]}</span></figcaption></figure>'
-             f'<figure class="panel"><div class="panel-center">{call_mock(lang, "Kofi", r)}</div><figcaption><b>{caps[1][0]}</b><span>{caps[1][1]}</span></figcaption></figure>'
-             f'<figure class="panel"><div class="panel-center">{dash_mock(lang)}</div><figcaption><b>{caps[2][0]}</b><span>{caps[2][1]}</span></figcaption></figure>')
-    cs = "".join(case(lang, *c, r=r) for c in cases)
-
-    body = f'''<section class="hero"><div class="wrap">
-  <h1 class="h-xl">{h1}</h1>
+    body = f'''<section class="hero"><div class="wrap hero-grid">
+  <div><h1 class="h-xl">{h1}</h1>
   <p class="lead">{lead}</p>
-  <div class="hero-row"><a class="btn" href="{href(lang, "contact")}">{b1} {ARROW}</a><a class="btn btn-line" href="{href(lang, "work")}">{b2}</a><span class="hero-note">{note}</span></div>
+  <div class="hero-row"><a class="btn" href="{href(lang, "contact")}">{b1} {ARROW}</a><a class="btn btn-line" href="{href(lang, "work")}">{b2}</a><span class="hero-note">{note}</span></div></div>
+  {phone(lang, r)}
 </div></section>
-<section id="tools" class="sec-tight" style="padding-top:0"><div class="wrap"><div class="index">{ix}</div></div></section>
-<section id="showcase" class="sec"><div class="wrap">
-  <div class="sec-head split"><div><span class="kicker">{sh_k}</span><h2 class="h-l" style="margin-top:14px">{sh_h}</h2></div><p class="lead">{sh_p}</p></div>
-  <div class="stage">{stage}</div>
+{band(lang, r)}
+<section id="tools" class="sec-tight"><div class="wrap"><div class="index">{ix}</div></div></section>
+<section id="showcase" class="sec"><div class="wrap real">
+  <div class="real-photo rv"><img src="{r}images/clients/casa-pass.jpg" alt="Casa di David stempelkaart" loading="lazy"></div>
+  <div><h2 class="h-l">{rl_h}</h2><p class="lead">{rl_p}</p><div class="steps-inline">{st}</div></div>
 </div></section>
 <section class="sec" style="padding-top:0"><div class="wrap">
-  <div class="sec-head split"><h2 class="h-l">{wk_h}</h2><p class="lead">{wk_p}</p></div>
+  <div class="sec-head split"><h2 class="h-l">{kl_h}</h2><p class="lead">{kl_p}</p></div>
   <div class="work">{cs}</div>
-  <p style="margin-top:36px"><a class="btn btn-line" href="{href(lang, "work")}">{wk_b} {ARROW}</a></p>
+  <p style="margin-top:36px"><a class="btn btn-line" href="{href(lang, "work")}">{kl_b} {ARROW}</a></p>
 </div></section>
 <section id="prijzen" class="sec soft"><div class="wrap split">
   <h2 class="h-l">{pr_h}</h2>
@@ -386,7 +445,7 @@ def stamp(lang):
     body = f'''<section class="hero"><div class="wrap split">
   <div><h1 class="h-l">{h1}</h1><p class="lead">{lead}</p>
   <div class="hero-row"><a class="btn" href="#prijzen">{b1} {ARROW}</a><a class="btn btn-line" href="#hoe">{b2}</a></div></div>
-  <figure class="panel" style="min-height:520px"><div class="panel-center">{pass_mock(lang=lang) if lang=="nl" else pass_mock(reward="Free cappuccino", lang=lang)}</div></figure>
+  <figure class="panel" style="min-height:560px"><div class="panel-center">{wp("casa", lang, r)}</div></figure>
 </div></section>
 <section id="hoe" class="sec" style="padding-top:clamp(40px,5vw,72px)"><div class="wrap">
   <h2 class="h-m" style="margin-bottom:36px">{steps_h}</h2>
@@ -453,7 +512,7 @@ def agents(lang):
     body = f'''<section class="hero"><div class="wrap split">
   <div><h1 class="h-l">{h1}</h1><p class="lead">{lead}</p>
   <div class="hero-row"><a class="btn" href="{href(lang, "contact", "?onderwerp=agent")}">{b1} {ARROW}</a></div><p class="muted" style="font-size:14px;margin-top:14px">{note}</p></div>
-  <figure class="panel" style="min-height:540px;background:var(--ink)"><div class="panel-center">{call_mock(lang, r=r)}</div></figure>
+  <figure class="panel" style="min-height:540px;background:var(--ink)"><div class="panel-center">{call_mock(lang, "Jouw zaak" if lang == "nl" else "Your business", r)}</div></figure>
 </div></section>
 <section class="sec" style="padding-top:clamp(40px,5vw,72px)"><div class="wrap"><h2 class="h-m" style="margin-bottom:30px">{what_h}</h2><div class="feat">{wh}</div></div></section>
 <section class="sec soft"><div class="wrap"><h2 class="h-m" style="margin-bottom:36px">{how_h}</h2>
@@ -504,50 +563,47 @@ def custom(lang):
     return page(lang, "custom", title, desc, body)
 
 
-WORK = {
- "nl": [
-  ("kofi", "Kofi", "Koffiebar", "Stempelkaart, website", "Een specialty koffiebar met een rustige, Scandinavische uitstraling. Vaste gasten sparen voor hun tiende koffie in de Wallet en de website laat de kaart en de bonen zien.", True),
-  ("lune", "Lune Studio", "Nagelsalon", "AI-agent, cadeaubonnen", "Een nagelsalon waar de AI-agent de telefoon opneemt en afspraken inplant terwijl de stylisten werken. Cadeaubonnen verkopen het hele jaar, niet alleen rond de feestdagen.", False),
-  ("noor", "Noor", "Kledingmerk", "Website, dashboard", "Een klein kledingmerk met een webshop en een dashboard dat voorraad, bestellingen en retouren op één plek laat zien.", False),
-  ("brood", "Korst", "Bakkerij", "Stempelkaart, AI-agent", "Een buurtbakker met een stempelkaart voor het ontbijtbroodje en een agent die bestellingen voor taarten en grote orders aanneemt.", True),
- ],
- "en": [
-  ("kofi", "Kofi", "Coffee bar", "Stamp card, website", "A specialty coffee bar with a calm, Scandinavian feel. Regulars collect towards their tenth coffee in the Wallet, and the website shows off the card and the beans.", True),
-  ("lune", "Lune Studio", "Nail salon", "AI agent, gift cards", "A nail salon where the AI agent answers the phone and books appointments while the stylists work. Gift cards sell all year, not just around the holidays.", False),
-  ("noor", "Noor", "Fashion label", "Website, dashboard", "A small fashion label with an online shop and a dashboard that shows stock, orders and returns in one place.", False),
-  ("brood", "Korst", "Bakery", "Stamp card, AI agent", "A neighbourhood bakery with a stamp card for the breakfast roll and an agent that takes cake and large orders.", True),
- ],
+STORIES = {
+ "nl": {
+  "casa": ("Italiaanse delicatessenzaak aan de Singel in Amsterdam. Klanten sparen voor een gratis focaccia, met de gouden David-kop uit hun logo als stempel.", ["Stempelkaart", "Eigen stempel", "Apple & Google Wallet"], ("casa-focaccia.jpg", "casa-pass.jpg")),
+  "suki": ("Een matchabar met een eigen stijl, tot in de stempelkaart. Elke stempel is een matchaglas in hun bonsaiboom. Na zeven glazen is de matcha gratis.", ["Stempelkaart", "Eigen stempelafbeelding", "Apple & Google Wallet"], ("suki-bar.jpg", "suki-box.jpg")),
+  "exc": ("Premium thee en meer. Een rustige, chique kaart in salie en wit, met hun eigen embleem als stempel.", ["Stempelkaart", "Eigen huisstijl", "Apple & Google Wallet"], ("exc-teapot.jpg", "exc-scoop.jpg")),
+  "cutea": ("Bubble tea en meer. Een vrolijke roze kaart met hun eigen mascotte. Na negen stempels is het drankje gratis.", ["Stempelkaart", "Eigen mascotte", "Apple & Google Wallet"], ("cutea-drink.jpg", None)),
+ },
+ "en": {
+  "casa": ("Italian delicatessen on the Singel in Amsterdam. Customers collect towards a free focaccia, with the golden David head from their logo as the stamp.", ["Stamp card", "Custom stamp", "Apple & Google Wallet"], ("casa-focaccia.jpg", "casa-pass.jpg")),
+  "suki": ("A matcha bar with its own style, right down to the stamp card. Every stamp is a matcha glass in their bonsai tree. After seven glasses the matcha is free.", ["Stamp card", "Custom stamp image", "Apple & Google Wallet"], ("suki-bar.jpg", "suki-box.jpg")),
+  "exc": ("Premium tea and more. A calm, elegant card in sage and white, with their own emblem as the stamp.", ["Stamp card", "Own branding", "Apple & Google Wallet"], ("exc-teapot.jpg", "exc-scoop.jpg")),
+  "cutea": ("Bubble tea and more. A cheerful pink card with their own mascot. After nine stamps the drink is free.", ["Stamp card", "Own mascot", "Apple & Google Wallet"], ("cutea-drink.jpg", None)),
+ },
 }
 
 
 def work(lang):
     r = root(lang)
     if lang == "nl":
-        h1, lead = "Werk.", "Deze merken bestaan niet. We hebben ze met AI ontworpen om te laten zien hoe onze tools eruitzien en samenwerken in een echte zaak. Wil je zien wat we voor jouw zaak kunnen maken? We maken graag een concept."
-        b1 = "Vraag een concept aan"
+        h1, lead, b1 = "Klanten.", "Elke zaak heeft een eigen stijl. Daarom ziet elke stempelkaart er anders uit: hun logo, hun kleuren, hun beloning.", "Maak er een voor jouw zaak"
     else:
-        h1, lead = "Work.", "These brands don't exist. We designed them with AI to show how our tools look and work together in a real business. Want to see what we could make for yours? We're happy to make a concept."
-        b1 = "Request a concept"
+        h1, lead, b1 = "Clients.", "Every business has its own style. So every stamp card looks different: their logo, their colours, their reward.", "Make one for your business"
     blocks = []
-    colors = {"kofi": "#1d3b2a", "lune": "#3b2430", "noor": "#2a2a2e", "brood": "#6b3a1c"}
-    rewards = {"kofi": ("Gratis cappuccino", "Free cappuccino"), "lune": ("Gratis nail art", "Free nail art"),
-               "noor": ("10% korting", "10% off"), "brood": ("Gratis croissant", "Free croissant")}
-    for key, name, kind, tags, text, wide in WORK[lang]:
-        img = (f'<img src="{r}images/site/{key}.jpg" alt="" loading="lazy">' if site_img(key) else f'<span class="ph">{escape(name)}</span>')
-        mock = pass_mock(name, colors[key], rewards[key][0 if lang == "nl" else 1], 6, 10, lang, False)
-        blocks.append(f'''<article id="{key}" class="sec-tight" style="scroll-margin-top:90px"><div class="case-img" style="aspect-ratio:21/9">{img}</div>
-  <div class="split" style="margin-top:28px;align-items:start">
-    <div><div class="case-cap" style="padding:0"><div><h2 class="h-m">{escape(name)}</h2><p>{escape(kind)} · {escape(tags)}</p></div><span class="tagline">Concept</span></div>
-    <p class="lead">{escape(text)}</p></div>
-    <figure class="panel" style="min-height:360px"><div class="panel-center">{mock}</div></figure>
-  </div></article><hr class="rule">''')
-    body = f'''<section class="hero"><div class="wrap"><h1 class="h-xl">{h1}</h1><p class="lead">{lead}</p></div></section>
-<section style="padding-bottom:40px"><div class="wrap"><hr class="rule">{"".join(blocks)}
-<p style="margin-top:40px"><a class="btn" href="{href(lang, "contact", "?onderwerp=concept")}">{b1} {ARROW}</a></p></div></section>
+    for i, k in enumerate(CLIENT_ORDER):
+        text, tags, (main, second) = STORIES[lang][k]
+        c = CLIENTS[k]
+        side_top = (f'<div class="thumb"><img src="{r}images/clients/{second}" alt="" loading="lazy"></div>' if second
+                    else f'<div class="thumb" style="display:grid;place-items:center;background:{c["pc"]}">{wp(k, lang, r)}</div>')
+        tg = "".join(f"<span>{escape(t)}</span>" for t in tags)
+        blocks.append(f'''<article id="{k}" class="client{" rev" if i % 2 else ""}">
+  <div class="client-main"><img src="{r}images/clients/{main}" alt="{escape(c["name"])}" loading="lazy">{wp(k, lang, r) if second else ""}</div>
+  <div class="client-side">{side_top}
+    <div class="client-txt"><h2>{escape(c["name"])}</h2><p>{escape(text)}</p><div class="client-tags">{tg}</div></div></div>
+</article>''')
+    body = f'''<section class="hero" style="padding-bottom:0"><div class="wrap"><h1 class="h-xl">{h1}</h1><p class="lead">{lead}</p></div></section>
+<section style="padding-bottom:40px"><div class="wrap">{"".join(blocks)}
+<p style="margin-top:40px"><a class="btn" href="{href(lang, "contact", "?onderwerp=stempelkaart")}">{b1} {ARROW}</a></p></div></section>
 {cta_band(lang)}'''
-    t = "Werk · OnePlume" if lang == "nl" else "Work · OnePlume"
-    d = ("Conceptmerken die laten zien hoe de stempelkaart, AI-agents en maatwerk van OnePlume samenwerken." if lang == "nl"
-         else "Concept brands that show how OnePlume's stamp card, AI agents and custom work fit together.")
+    t = "Klanten · OnePlume" if lang == "nl" else "Clients · OnePlume"
+    d = ("Casa di David, Suki Matcha Club, EXCLUSIVITHEE en Cutea sparen met een digitale stempelkaart van OnePlume." if lang == "nl"
+         else "Casa di David, Suki Matcha Club, EXCLUSIVITHEE and Cutea use a digital stamp card from OnePlume.")
     return page(lang, "work", t, d, body)
 
 
