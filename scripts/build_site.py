@@ -116,7 +116,7 @@ SERVICES = [  # key, nl, en, mock
     ("ai", "AI-klantenservice", "AI customer service", "call"), ("voice", "stemagents", "voice agents", "call"),
     ("web", "websites", "websites", "site"), ("shop", "webshops", "online shops", "site"),
     ("software", "software", "software", "dash"), ("dash", "dashboards", "dashboards", "dash"),
-    ("brand", "merkidentiteit", "brand identity", "site"), ("auto", "automatisering", "automation", "dash"),
+    ("brand", "merkidentiteit", "brand identity", "brand"), ("auto", "automatisering", "automation", "dash"),
 ]
 SECTORS = [
     ("cafes", "cafés", "cafés"), ("deli", "delicatessen", "delis"), ("tea", "theemerken", "tea brands"),
@@ -175,38 +175,80 @@ def generic_board(lang, r):
             f'<div class="t t-wide t-neon"><p>{t[0]}</p><a class="btn" href="{href(lang, "contact")}" style="align-self:flex-start">{t[1]} {ARROW}</a></div></div>')
 
 
+SLIDES = {  # client slides: three panes each (file or ("brand", key)), focus per file
+ "suki": dict(s="loyalty", c="cafes", panes=["suki-field.jpg", "suki-cup.jpg", "suki-bar.jpg"],
+              desc={"nl": "Digitale stempelkaart in de Wallet. Elke stempel is een matchaglas in hun eigen bonsaiboom.",
+                    "en": "A digital stamp card in the Wallet. Every stamp is a matcha glass in their own bonsai tree."}),
+ "casa": dict(s="loyalty", c="deli", panes=["casa-focaccia.jpg", "casa-pass.jpg", ("brand", "casa")],
+              desc={"nl": "Stempelkaart voor de Italiaanse deli aan de Singel. Tien stempels, één gratis focaccia.",
+                    "en": "Stamp card for the Italian deli on the Singel. Ten stamps, one free focaccia."}),
+ "exc": dict(s="loyalty", c="tea", panes=["exc-teapot.jpg", "exc-scoop.jpg", ("brand", "exc")],
+             desc={"nl": "Een rustige, chique stempelkaart in salie en wit, met hun eigen embleem als stempel.",
+                   "en": "A calm, elegant stamp card in sage and white, with their own emblem as the stamp."}),
+}
+GEN = {  # generic slides by mock type
+ "pass": "neon", "call": "ink", "dash": "soft", "site": "neon", "brand": "ink",
+}
+REEL = [("loyalty", "cafes"), ("web", "nails"), ("loyalty", "deli"), ("brand", "beauty"), ("loyalty", "tea"), ("software", "owners")]
+
+
+def pane_html(p, r, lang):
+    if isinstance(p, tuple):
+        c, b = CLIENTS[p[1]], BOARDS[p[1]]
+        return (f'<div class="pane pane-brand" style="background:{b["brand_bg"]};color:{b["brand_fg"]}">'
+                f'<img class="logo" src="{r}images/clients/{c["logo"]}" alt=""><div class="pb-pass">{wp(p[1], lang, r)}</div></div>')
+    return f'<div class="pane"><img src="{r}images/clients/{p}" alt="" loading="lazy" decoding="async"></div>'
+
+
+def gen_slide(kind, lang, r):
+    inner = {
+        "pass": f'<div class="gs-pass">{wp("suki", lang, r)}{wp("casa", lang, r)}{wp("exc", lang, r)}</div>',
+        "call": call_mock(lang, "Jouw zaak" if lang == "nl" else "Your business", r),
+        "dash": f'<div style="width:min(560px,86%)">{dash_mock(lang)}</div>',
+        "site": f'<div style="width:min(520px,80%)">{site_mock()}</div>',
+        "brand": "".join(f'<div class="gs-logo" style="background:{BOARDS[k]["brand_bg"]}"><img{' class="mul"' if k == "suki" else ""} src="{r}images/clients/{CLIENTS[k]["logo"]}" alt=""></div>' for k in ["suki", "casa", "exc"]),
+    }[kind]
+    cls = "gs-brand" if kind == "brand" else ""
+    return f'<div class="slide gen {GEN[kind]}" data-key="g-{kind}"><div class="gen-in {cls}">{inner}</div></div>'
+
+
 def showreel(lang, r):
     import json
     li = 1 if lang == "nl" else 2
     serv = {s[0]: s[li] for s in SERVICES}
     mock = {s[0]: s[3] for s in SERVICES}
+    mock["brand"] = "brand"
     sect = {s[0]: s[li] for s in SECTORS}
-    caps = {k: {"name": CLIENTS[k]["name"] if k != "casa" else "Casa di David", "city": BOARDS[k]["city"],
-                "href": href(lang, "work", "#" + k)} for k in BOARDS}
+    caps = {k: {"name": CLIENTS[k]["name"] if k != "casa" else "Casa di David", "desc": SLIDES[k]["desc"][lang],
+                "href": href(lang, "work", "#" + k)} for k in SLIDES}
+    made = "Op maat" if lang == "nl" else "Made to measure"
+    gdesc = ("{s} voor {c}. Nog geen project, wel iets voor jouw zaak?" if lang == "nl" else "{s} for {c}. No project yet. Something for your business?")
     data = {"serv": serv, "sect": sect, "mock": mock, "client": SECTOR_CLIENT, "caps": caps, "reel": REEL,
-            "pause": "Pauzeer" if lang == "nl" else "Pause", "play": "Afspelen" if lang == "nl" else "Play",
-            "story": "Bekijk het verhaal" if lang == "nl" else "See the story", "made": "Op maat" if lang == "nl" else "Made to measure"}
+            "made": made, "gdesc": gdesc, "contact": href(lang, "contact")}
     s0, c0 = REEL[0]
     lead_in, mid = ("Wij maken", "voor") if lang == "nl" else ("We make", "for")
     opts_s = "".join(f'<li role="option" tabindex="-1" data-v="{k}" aria-selected="{"true" if k == s0 else "false"}">{escape(serv[k])}</li>' for k, *_ in SERVICES)
     opts_c = "".join(f'<li role="option" tabindex="-1" data-v="{k}" aria-selected="{"true" if k == c0 else "false"}">{escape(sect[k])}</li>' for k, *_ in SECTORS)
     lab_s, lab_c = ("Kies wat we maken", "Kies voor wie") if lang == "nl" else ("Choose what we make", "Choose who for")
-    caret = '<svg class="caret" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    intro = ("Een studio uit Leiden voor ondernemers die willen groeien. Kies hierboven wat je zoekt." if lang == "nl"
-             else "A studio from Leiden for businesses that want to grow. Pick what you're looking for above.")
-    boards = "".join(board(k, lang, r, on=(k == "suki")) for k in ["suki", "casa", "exc"]) + generic_board(lang, r)
-    return f'''<section class="bar" id="reel"><div class="wrap">
-  <h1 class="bar-h"><span class="bar-fixed">{lead_in}</span>
+    caret = '<svg class="caret" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    slides = ""
+    for i, k in enumerate(["suki", "casa", "exc"]):
+        panes = "".join(pane_html(p, r, lang) for p in SLIDES[k]["panes"])
+        slides += f'<div class="slide{" on" if i == 0 else ""}" data-key="{k}"><div class="panes">{panes}</div></div>'
+    slides += "".join(gen_slide(k, lang, r) for k in GEN)
+    dots = "".join(f'<button type="button" class="dot{" on" if i == 0 else ""}" aria-label="{i + 1}"></button>' for i in range(len(REEL)))
+    h1 = "OnePlume: stempelkaarten, AI-klantenservice, websites, merkidentiteit en software" if lang == "nl" else "OnePlume: loyalty cards, AI customer service, websites, brand identity and software"
+    return f'''<section class="hero2" id="reel" aria-roledescription="carousel">
+  <h1 class="sr-only">{h1}</h1>
+  <div class="slides">{slides}</div>
+  <div class="filter"><span>{lead_in}</span>
     <span class="pick"><button type="button" class="word" aria-haspopup="listbox" aria-expanded="false" aria-label="{lab_s}" data-pick="s"><span class="word-t">{escape(serv[s0])}</span>{caret}</button><ul class="menu" role="listbox" aria-label="{lab_s}" data-pick="s" hidden>{opts_s}</ul></span>
-    <span class="bar-fixed">{mid}</span>
-    <span class="pick"><button type="button" class="word" aria-haspopup="listbox" aria-expanded="false" aria-label="{lab_c}" data-pick="c"><span class="word-t">{escape(sect[c0])}</span>{caret}</button><ul class="menu" role="listbox" aria-label="{lab_c}" data-pick="c" hidden>{opts_c}</ul></span>.</h1>
-  <div class="bar-row"><p>{intro}</p><button type="button" class="reel-play" id="reelPlay" aria-label="{data["pause"]}"><span class="ico-pause"></span></button></div>
-</div></section>
-<section><div class="wrap">
-  <div class="boards" id="boards">{boards}</div>
-  <div class="board-cap"><a id="capName" href="{caps["suki"]["href"]}">Suki Matcha Club</a><span id="capMeta">Amsterdam</span></div>
+    <span>{mid}</span>
+    <span class="pick"><button type="button" class="word" aria-haspopup="listbox" aria-expanded="false" aria-label="{lab_c}" data-pick="c"><span class="word-t">{escape(sect[c0])}</span>{caret}</button><ul class="menu" role="listbox" aria-label="{lab_c}" data-pick="c" hidden>{opts_c}</ul></span></div>
+  <a class="cap" id="cap" href="{caps["suki"]["href"]}"><b id="capName">Suki Matcha Club</b><span id="capDesc">{escape(caps["suki"]["desc"])}</span></a>
+  <div class="dots" id="dots">{dots}</div>
   <script type="application/json" id="reelData">{json.dumps(data, ensure_ascii=False)}</script>
-</div></section>'''
+</section>'''
 
 
 # ---------------------------------------------------------------- mocks

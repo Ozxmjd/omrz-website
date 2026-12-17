@@ -134,75 +134,69 @@
   io.observe(deck);
 })();
 
-// Hero bar: "Wij maken [x] voor [y]." Rotates through client brand boards; both words can be chosen.
+// Hero (Pentagram style): full-width slides with a small "Wij maken [x] voor [y]" bar in the middle.
 (function () {
   'use strict';
-  var bar = document.getElementById('reel');
+  var hero = document.getElementById('reel');
   var dataEl = document.getElementById('reelData');
-  if (!bar || !dataEl) return;
+  if (!hero || !dataEl) return;
   var D = JSON.parse(dataEl.textContent);
-  var boards = document.querySelectorAll('#boards .board');
-  var capName = document.getElementById('capName'), capMeta = document.getElementById('capMeta');
-  var gTitle = document.getElementById('gTitle');
-  var playBtn = document.getElementById('reelPlay');
-  var words = { s: bar.querySelector('.word[data-pick="s"]'), c: bar.querySelector('.word[data-pick="c"]') };
-  var menus = { s: bar.querySelector('.menu[data-pick="s"]'), c: bar.querySelector('.menu[data-pick="c"]') };
+  var slides = hero.querySelectorAll('.slide');
+  var dots = hero.querySelectorAll('.dot');
+  var cap = document.getElementById('cap'), capName = document.getElementById('capName'), capDesc = document.getElementById('capDesc');
+  var words = { s: hero.querySelector('.word[data-pick="s"]'), c: hero.querySelector('.word[data-pick="c"]') };
+  var menus = { s: hero.querySelector('.menu[data-pick="s"]'), c: hero.querySelector('.menu[data-pick="c"]') };
   var state = { s: D.reel[0][0], c: D.reel[0][1] };
   var idx = 0, timer = null;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function setWord(which, value) {
-    var t = words[which].querySelector('.word-t');
-    var label = which === 's' ? D.serv[value] : D.sect[value];
-    menus[which].querySelectorAll('li').forEach(function (li) { li.setAttribute('aria-selected', li.dataset.v === value ? 'true' : 'false'); });
+  function setWord(w, v) {
+    var t = words[w].querySelector('.word-t');
+    var label = w === 's' ? D.serv[v] : D.sect[v];
+    menus[w].querySelectorAll('li').forEach(function (li) { li.setAttribute('aria-selected', li.dataset.v === v ? 'true' : 'false'); });
     if (t.textContent === label) return;
     t.classList.add('leave');
-    setTimeout(function () {
-      t.textContent = label;
-      t.classList.remove('leave'); t.classList.add('enter');
-      void t.offsetWidth;
-      t.classList.remove('enter');
-    }, 260);
+    setTimeout(function () { t.textContent = label; t.classList.remove('leave'); t.classList.add('enter'); void t.offsetWidth; t.classList.remove('enter'); }, 220);
   }
-
+  function cap1(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
   function render() {
     setWord('s', state.s); setWord('c', state.c);
-    var key = D.client[state.c] || 'generic';
-    boards.forEach(function (b) {
-      var on = b.dataset.board === key;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-hidden', on ? 'false' : 'true');
-      if (on) b.querySelectorAll('img[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; });
+    var client = D.client[state.c];
+    var key = client || ('g-' + (D.mock[state.s] || 'site'));
+    var light = false;
+    slides.forEach(function (sl) {
+      var on = sl.dataset.key === key;
+      sl.classList.toggle('on', on);
+      sl.setAttribute('aria-hidden', on ? 'false' : 'true');
+      if (on) { light = sl.classList.contains('neon') || sl.classList.contains('soft'); sl.querySelectorAll('img[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; }); }
     });
-    if (key === 'generic') {
-      gTitle.textContent = D.serv[state.s].charAt(0).toUpperCase() + D.serv[state.s].slice(1);
-      document.querySelectorAll('#boards .mk').forEach(function (m) { m.classList.toggle('on', m.dataset.mk === D.mock[state.s]); });
-      capName.textContent = D.made; capName.removeAttribute('href');
-      capMeta.textContent = D.serv[state.s] + ' · ' + D.sect[state.c];
+    hero.classList.toggle('light', light);
+    if (client) {
+      var c = D.caps[client]; capName.textContent = c.name; capDesc.textContent = c.desc; cap.href = c.href;
     } else {
-      var c = D.caps[key];
-      capName.textContent = c.name; capName.href = c.href;
-      capMeta.textContent = c.city ? c.city : D.story;
+      capName.textContent = D.made;
+      capDesc.textContent = D.gdesc.replace('{s}', cap1(D.serv[state.s])).replace('{c}', D.sect[state.c]);
+      cap.href = D.contact;
     }
+    dots.forEach(function (d, i) { d.classList.toggle('on', i === idx && D.reel[i][0] === state.s && D.reel[i][1] === state.c); });
   }
-
-  function step() { idx = (idx + 1) % D.reel.length; state.s = D.reel[idx][0]; state.c = D.reel[idx][1]; render(); }
-  function start() { stop(); timer = setInterval(step, 4600); playBtn.innerHTML = '<span class="ico-pause"></span>'; playBtn.setAttribute('aria-label', D.pause); }
+  function go(i) { idx = (i + D.reel.length) % D.reel.length; state.s = D.reel[idx][0]; state.c = D.reel[idx][1]; render(); }
+  function start() { stop(); if (!reduce) timer = setInterval(function () { go(idx + 1); }, 5000); }
   function stop() { if (timer) clearInterval(timer); timer = null; }
-  function pause() { stop(); playBtn.innerHTML = '<span class="ico-play"></span>'; playBtn.setAttribute('aria-label', D.play); }
-  playBtn.addEventListener('click', function () { if (timer) pause(); else start(); });
+  dots.forEach(function (d, i) { d.addEventListener('click', function () { go(i); start(); }); });
+  hero.addEventListener('mouseenter', stop); hero.addEventListener('mouseleave', function () { if (!hero.dataset.picked) start(); });
 
   function close(w) { menus[w].hidden = true; words[w].setAttribute('aria-expanded', 'false'); }
   function open(w) {
-    close(w === 's' ? 'c' : 's'); pause();
+    close(w === 's' ? 'c' : 's'); stop();
     menus[w].hidden = false; words[w].setAttribute('aria-expanded', 'true');
-    var sel = menus[w].querySelector('[aria-selected="true"]') || menus[w].querySelector('li');
-    sel.focus();
+    (menus[w].querySelector('[aria-selected="true"]') || menus[w].querySelector('li')).focus();
   }
   ['s', 'c'].forEach(function (w) {
     words[w].addEventListener('click', function (e) { e.stopPropagation(); if (menus[w].hidden) open(w); else close(w); });
     menus[w].addEventListener('click', function (e) {
       var li = e.target.closest('li'); if (!li) return;
-      state[w] = li.dataset.v; close(w); render(); words[w].focus();
+      state[w] = li.dataset.v; hero.dataset.picked = '1'; close(w); render(); words[w].focus();
     });
     menus[w].addEventListener('keydown', function (e) {
       var items = Array.prototype.slice.call(menus[w].querySelectorAll('li'));
@@ -213,7 +207,5 @@
     });
   });
   document.addEventListener('click', function (e) { if (!e.target.closest('.pick')) { close('s'); close('c'); } });
-
-  render();
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) pause(); else start();
+  render(); start();
 })();
