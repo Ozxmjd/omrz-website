@@ -493,7 +493,7 @@ p { max-width: 42em; }
 .cap span { opacity: .92; }
 .cap:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .hero2.light .cap { color: var(--ink); text-shadow: none; }
-.dots { position: absolute; right: var(--gutter); bottom: 26px; z-index: 4; display: flex; gap: 8px; }
+.dots { display: none; position: absolute; right: var(--gutter); bottom: 26px; z-index: 4; display: flex; gap: 8px; }
 .dot { width: 9px; height: 9px; border-radius: 99px; border: 0; padding: 0; background: rgba(255, 255, 255, .5); cursor: pointer; transition: background .2s, transform .2s; }
 .dot.on { background: #fff; transform: scale(1.25); }
 .hero2.light .dot { background: rgba(0, 0, 0, .25); } .hero2.light .dot.on { background: var(--ink); }
@@ -546,3 +546,16 @@ p { max-width: 42em; }
 .big-kpis b { display: block; font: 700 clamp(26px, 2.6vw, 38px)/1 var(--display); letter-spacing: -.03em; color: var(--ink); }
 .big-kpis small { color: var(--grey); font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .big-wave i { animation: none; height: 50%; } }
+
+/* Audience menu with search */
+.menu-search { padding: 0; overflow: hidden; display: flex; flex-direction: column; min-width: 300px; }
+.menu-search[hidden] { display: none; }
+.msearch { margin: 8px 8px 4px; padding: 11px 14px 11px 38px; border: 1px solid var(--line); border-radius: 11px; font: 500 16px var(--body); color: var(--ink); background: var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2367676d' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 13px 50% no-repeat; outline: none; }
+.msearch:focus { border-color: var(--ink); background-color: #fff; }
+.mlist { list-style: none; margin: 0; padding: 4px 8px 8px; overflow: auto; max-height: min(48vh, 400px); }
+.mlist li { padding: 9px 14px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+.mlist li:hover, .mlist li:focus { background: var(--soft); outline: none; }
+.mlist li[aria-selected="true"] { background: var(--neon); font-weight: 600; }
+.mlist .mother { border-top: 1px solid var(--line); margin-top: 6px; border-radius: 0 0 10px 10px; color: var(--grey); }
+.mlist .mnone { color: var(--grey); cursor: default; white-space: normal; }
+@media (max-width: 760px) { .menu-search { min-width: 0; } .mlist { max-height: 46vh; } }

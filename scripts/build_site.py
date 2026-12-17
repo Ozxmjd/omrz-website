@@ -223,23 +223,75 @@ def gen_slide(kind, lang, r):
             f'<div class="pane gpane" style="background:{P[3]}"><div class="gp-in">{P[4]}</div></div></div></div>')
 
 
+# ---------------------------------------------------------------- audiences per service (hero filter)
+AUD = {  # key: (nl, en)
+ "accountants": ("accountants", "accountants"), "advocaten": ("advocatenkantoren", "law firms"),
+ "auto": ("autobedrijven & dealers", "car dealers & garages"), "bakkers": ("bakkerijen", "bakeries"),
+ "barbers": ("barbershops", "barbershops"), "beauty": ("fashion & beauty", "fashion & beauty"),
+ "bloemisten": ("bloemisten", "florists"), "boetieks": ("boetieks", "boutiques"),
+ "bouw": ("bouwbedrijven", "construction companies"), "bubble": ("bubble tea", "bubble tea shops"),
+ "cafes": ("cafés", "cafés"), "catering": ("cateraars", "caterers"), "coaches": ("coaches & trainers", "coaches & trainers"),
+ "delis": ("delicatessen", "delis"), "events": ("eventlocaties", "event venues"), "fietsen": ("fietsenwinkels", "bike shops"),
+ "fotografen": ("fotografen", "photographers"), "fysio": ("fysiotherapeuten", "physiotherapists"),
+ "gyms": ("sportscholen & studio's", "gyms & studios"), "hotels": ("hotels & B&B's", "hotels & B&Bs"),
+ "ijs": ("ijssalons", "ice cream shops"), "installateurs": ("installateurs", "installers"), "juweliers": ("juweliers", "jewellers"),
+ "kapsalons": ("kapsalons", "hair salons"), "ketens": ("ketens & franchises", "chains & franchises"),
+ "kinderopvang": ("kinderopvang", "childcare"), "klus": ("klusbedrijven", "handyman services"),
+ "lunchrooms": ("lunchrooms", "lunchrooms"), "makelaars": ("makelaars", "real estate agents"),
+ "makeup": ("make-upartiesten & salons", "makeup artists & salons"), "matcha": ("matchabars", "matcha bars"),
+ "nagels": ("nagelstudio's", "nail studios"), "parfum": ("parfumerieën", "perfume shops"), "pastry": ("patisserieën", "pastry shops"),
+ "private": ("private brands", "private label brands"), "restaurants": ("restaurants", "restaurants"),
+ "schilders": ("schildersbedrijven", "painters"), "schoonheid": ("schoonheidsspecialisten", "beauty specialists"),
+ "schoonmaak": ("schoonmaakbedrijven", "cleaning companies"), "spa": ("spa's & wellness", "spas & wellness"),
+ "tandartsen": ("tandartsen & klinieken", "dentists & clinics"), "thee": ("theewinkels & theemerken", "tea shops & tea brands"),
+ "transport": ("transport & logistiek", "transport & logistics"), "uitzend": ("uitzendbureaus", "staffing agencies"),
+ "verhuis": ("verhuisbedrijven", "moving companies"), "wasstraat": ("wasstraten", "car washes"),
+ "webshops": ("webshops", "online stores"), "winkels": ("winkels", "retail shops"), "workshops": ("workshops", "workshops"),
+ "yoga": ("yoga & pilates", "yoga & pilates"), "zzp": ("zzp'ers & freelancers", "freelancers"),
+}
+HOSPITALITY = ["bakkers", "bubble", "cafes", "delis", "ijs", "lunchrooms", "matcha", "pastry", "restaurants", "thee"]
+BEAUTY = ["barbers", "kapsalons", "makeup", "nagels", "schoonheid", "spa"]
+SERVICE_TRADES = ["bouw", "installateurs", "klus", "schilders", "schoonmaak", "verhuis", "transport", "wasstraat"]
+PROS = ["accountants", "advocaten", "coaches", "fysio", "makelaars", "tandartsen", "uitzend", "zzp", "kinderopvang"]
+SERVICE_AUD = {
+ "loyalty": HOSPITALITY + BEAUTY + ["bloemisten", "boetieks", "fietsen", "gyms", "ketens", "parfum", "wasstraat", "winkels", "yoga"],
+ "gift": HOSPITALITY + BEAUTY + ["bloemisten", "boetieks", "events", "fotografen", "gyms", "hotels", "juweliers", "parfum", "winkels", "workshops", "yoga"],
+ "ai": ["auto", "barbers", "hotels", "kapsalons", "ketens", "nagels", "restaurants", "schoonheid", "spa", "webshops", "gyms"] + SERVICE_TRADES + PROS,
+ "voice": ["auto", "hotels", "kapsalons", "ketens", "nagels", "restaurants", "schoonheid", "spa", "gyms", "barbers"] + SERVICE_TRADES + PROS,
+ "web": list(AUD.keys()),
+ "shop": ["bakkers", "beauty", "bloemisten", "boetieks", "catering", "delis", "fietsen", "juweliers", "matcha", "parfum", "pastry", "private", "thee", "winkels", "workshops"],
+ "software": ["auto", "catering", "events", "gyms", "hotels", "ketens", "restaurants", "webshops", "winkels"] + SERVICE_TRADES + PROS,
+ "dash": ["auto", "cafes", "catering", "gyms", "hotels", "ketens", "restaurants", "webshops", "winkels"] + SERVICE_TRADES + PROS,
+ "brand": HOSPITALITY + BEAUTY + ["beauty", "boetieks", "bouw", "catering", "coaches", "fotografen", "gyms", "juweliers", "makelaars", "parfum", "private", "webshops", "yoga", "zzp"],
+ "auto": ["auto", "catering", "hotels", "ketens", "restaurants", "webshops", "winkels"] + SERVICE_TRADES + PROS,
+}
+SECTOR_CLIENT = {"cafes": "suki", "matcha": "suki", "delis": "casa", "thee": "exc"}
+CLIENT_SERVICES = ["loyalty"]  # their real work with us: stamp cards only
+REEL = [("loyalty", "cafes"), ("web", "nagels"), ("loyalty", "delis"), ("brand", "beauty"), ("loyalty", "thee"), ("software", "schoonmaak")]
+
+
 def showreel(lang, r):
     import json
     li = 1 if lang == "nl" else 2
     serv = {s[0]: s[li] for s in SERVICES}
     mock = {s[0]: s[3] for s in SERVICES}
     mock["brand"] = "brand"
-    sect = {s[0]: s[li] for s in SECTORS}
+    sect = {k: v[li - 1] for k, v in AUD.items()}
     caps = {k: {"name": CLIENTS[k]["name"] if k != "casa" else "Casa di David", "desc": SLIDES[k]["desc"][lang],
                 "href": href(lang, "work", "#" + k)} for k in SLIDES}
     made = "Op maat" if lang == "nl" else "Made to measure"
     gdesc = ("{s} voor {c}. Nog geen project, wel iets voor jouw zaak?" if lang == "nl" else "{s} for {c}. No project yet. Something for your business?")
-    data = {"serv": serv, "sect": sect, "mock": mock, "client": SECTOR_CLIENT, "caps": caps, "reel": REEL,
+    other = "jouw zaak" if lang == "nl" else "your business"
+    data = {"serv": serv, "sect": sect, "mock": mock, "client": SECTOR_CLIENT, "clientServ": CLIENT_SERVICES, "caps": caps, "reel": REEL,
+            "aud": SERVICE_AUD, "other": other, "otherLabel": "Anders" if lang == "nl" else "Other",
+            "search": "Zoek je branche" if lang == "nl" else "Search your industry",
+            "none": "Niets gevonden. Kies Anders." if lang == "nl" else "Nothing found. Choose Other.",
+            "odesc": "Staat jouw branche er niet bij? Vertel ons wat je zoekt." if lang == "nl" else "Your industry not listed? Tell us what you need.",
             "made": made, "gdesc": gdesc, "contact": href(lang, "contact")}
     s0, c0 = REEL[0]
     lead_in, mid = ("Wij maken", "voor") if lang == "nl" else ("We make", "for")
     opts_s = "".join(f'<li role="option" tabindex="-1" data-v="{k}" aria-selected="{"true" if k == s0 else "false"}">{escape(serv[k])}</li>' for k, *_ in SERVICES)
-    opts_c = "".join(f'<li role="option" tabindex="-1" data-v="{k}" aria-selected="{"true" if k == c0 else "false"}">{escape(sect[k])}</li>' for k, *_ in SECTORS)
+    opts_c = ""  # filled by js/site.js per service
     lab_s, lab_c = ("Kies wat we maken", "Kies voor wie") if lang == "nl" else ("Choose what we make", "Choose who for")
     caret = '<svg class="caret" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     slides = ""
@@ -247,7 +299,6 @@ def showreel(lang, r):
         panes = "".join(pane_html(p, r, lang) for p in SLIDES[k]["panes"])
         slides += f'<div class="slide{" on" if i == 0 else ""}" data-key="{k}"><div class="panes">{panes}</div></div>'
     slides += "".join(gen_slide(k, lang, r) for k in GEN)
-    dots = "".join(f'<button type="button" class="dot{" on" if i == 0 else ""}" aria-label="{i + 1}"></button>' for i in range(len(REEL)))
     h1 = "OnePlume: stempelkaarten, AI-klantenservice, websites, merkidentiteit en software" if lang == "nl" else "OnePlume: loyalty cards, AI customer service, websites, brand identity and software"
     return f'''<section class="hero2" id="reel" aria-roledescription="carousel">
   <h1 class="sr-only">{h1}</h1>
@@ -255,9 +306,8 @@ def showreel(lang, r):
   <div class="filter"><span>{lead_in}</span>
     <span class="pick"><button type="button" class="word" aria-haspopup="listbox" aria-expanded="false" aria-label="{lab_s}" data-pick="s"><span class="word-t">{escape(serv[s0])}</span>{caret}</button><ul class="menu" role="listbox" aria-label="{lab_s}" data-pick="s" hidden>{opts_s}</ul></span>
     <span>{mid}</span>
-    <span class="pick"><button type="button" class="word" aria-haspopup="listbox" aria-expanded="false" aria-label="{lab_c}" data-pick="c"><span class="word-t">{escape(sect[c0])}</span>{caret}</button><ul class="menu" role="listbox" aria-label="{lab_c}" data-pick="c" hidden>{opts_c}</ul></span></div>
+    <span class="pick"><button type="button" class="word" aria-haspopup="listbox" aria-expanded="false" aria-label="{lab_c}" data-pick="c"><span class="word-t">{escape(sect[c0])}</span>{caret}</button><div class="menu menu-search" data-pick="c" hidden><input type="search" class="msearch" placeholder="{data["search"]}" aria-label="{data["search"]}" autocomplete="off"><ul role="listbox" aria-label="{lab_c}" class="mlist"></ul></div></span></div>
   <a class="cap" id="cap" href="{caps["suki"]["href"]}"><b id="capName">Suki Matcha Club</b><span id="capDesc">{escape(caps["suki"]["desc"])}</span></a>
-  <div class="dots" id="dots">{dots}</div>
   <script type="application/json" id="reelData">{json.dumps(data, ensure_ascii=False)}</script>
 </section>'''
 
