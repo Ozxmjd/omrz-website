@@ -201,15 +201,26 @@ def pane_html(p, r, lang):
 
 
 def gen_slide(kind, lang, r):
-    inner = {
-        "pass": f'<div class="gs-pass">{wp("suki", lang, r)}{wp("casa", lang, r)}{wp("exc", lang, r)}</div>',
-        "call": call_mock(lang, "Jouw zaak" if lang == "nl" else "Your business", r),
-        "dash": f'<div style="width:min(560px,86%)">{dash_mock(lang)}</div>',
-        "site": f'<div style="width:min(520px,80%)">{site_mock()}</div>',
-        "brand": "".join(f'<div class="gs-logo" style="background:{BOARDS[k]["brand_bg"]}"><img{' class="mul"' if k == "suki" else ""} src="{r}images/clients/{CLIENTS[k]["logo"]}" alt=""></div>' for k in ["suki", "casa", "exc"]),
+    """Generic slide: three panes, the middle one plain so the filter bar sits on a calm colour."""
+    biz = "Jouw zaak" if lang == "nl" else "Your business"
+    wave = '<div class="big-wave" aria-hidden="true">' + "".join("<i></i>" for _ in range(22)) + "</div>"
+    kpis = ('<div class="big-kpis">' + "".join(f'<div><b>{a}</b><small>{b}</small></div>' for a, b in
+            ([("€ 1.284", "omzet vandaag"), ("312", "bestellingen deze week"), ("86", "nieuwe klanten")] if lang == "nl" else
+             [("€1,284", "revenue today"), ("312", "orders this week"), ("86", "new customers")])) + "</div>")
+    kit_a = ('<div class="kit"><div class="kit-type"><span class="aa">Aa</span><span class="kit-l">Display · Body</span></div>'
+             '<div class="kit-sw"><i style="background:#0b0b0c"></i><i style="background:#f4efe6"></i><i style="background:#c9a45c"></i><i style="background:#d6ff7a"></i><i style="background:#2f4a3a"></i></div></div>')
+    kit_b = '<div class="kit"><div class="kit-row"><div class="kit-mark"><span></span></div><div class="kit-lines"><b></b><em></em><em></em></div></div></div>'
+    P = {  # (bg1, content1, bg-middle, bg3, content3)
+        "pass": ("#e9dfc9", wp("casa", lang, r), "var(--ink)", "#e8ece6", wp("exc", lang, r)),
+        "call": ("var(--ink)", call_mock(lang, biz, r), "var(--neon)", "var(--ink)", wave),
+        "dash": ("#e9e8e3", f'<div style="width:100%">{dash_mock(lang)}</div>', "var(--ink)", "#e9e8e3", kpis),
+        "site": ("var(--neon)", f'<div style="width:100%">{site_mock()}</div>', "var(--ink)", "var(--neon)", f'<div style="width:62%">{site_mock()}</div>'),
+        "brand": ("#2b2b2e", kit_a, "var(--neon)", "#2b2b2e", kit_b),
     }[kind]
-    cls = "gs-brand" if kind == "brand" else ""
-    return f'<div class="slide gen {GEN[kind]}" data-key="g-{kind}"><div class="gen-in {cls}">{inner}</div></div>'
+    return (f'<div class="slide gen" data-key="g-{kind}"><div class="panes">'
+            f'<div class="pane gpane" style="background:{P[0]}"><div class="gp-in">{P[1]}</div></div>'
+            f'<div class="pane" style="background:{P[2]}"></div>'
+            f'<div class="pane gpane" style="background:{P[3]}"><div class="gp-in">{P[4]}</div></div></div></div>')
 
 
 def showreel(lang, r):

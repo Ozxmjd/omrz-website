@@ -168,7 +168,7 @@
       var on = sl.dataset.key === key;
       sl.classList.toggle('on', on);
       sl.setAttribute('aria-hidden', on ? 'false' : 'true');
-      if (on) { light = sl.classList.contains('neon') || sl.classList.contains('soft'); sl.querySelectorAll('img[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; }); }
+      if (on) { light = false; sl.querySelectorAll('img[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; }); }
     });
     hero.classList.toggle('light', light);
     if (client) {
@@ -196,7 +196,7 @@
     words[w].addEventListener('click', function (e) { e.stopPropagation(); if (menus[w].hidden) open(w); else close(w); });
     menus[w].addEventListener('click', function (e) {
       var li = e.target.closest('li'); if (!li) return;
-      state[w] = li.dataset.v; hero.dataset.picked = '1'; close(w); render(); words[w].focus();
+      state[w] = li.dataset.v; hero.dataset.picked = '1'; close(w); render(); if (e.detail === 0) words[w].focus();
     });
     menus[w].addEventListener('keydown', function (e) {
       var items = Array.prototype.slice.call(menus[w].querySelectorAll('li'));
