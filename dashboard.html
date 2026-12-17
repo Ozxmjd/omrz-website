@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dashboard · Nails by Eliene</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Salon-dashboard voor een nagelstudio met afspraken van vandaag, weekagenda, klantenlijst met spaarkaart-stempels, spaarkaartstatistieken en instellingen voor behandelingen en meldingen.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--bg:#f7efe8;--card:#fffdfb;--ink:#24180f;--mut:#8c7466;--gold:#c48d7c;--gold2:#e6c3b6;--soft:#f4e6de;--line:rgba(43,36,32,.1);--ok:#5f8a6a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select{font:inherit;color:inherit}
+.serif{font-family:"Cormorant Garamond",Georgia,serif}
+.mono{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fbf3ea,#ead8c6);border:1px solid var(--gold2);display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-size:17px;color:var(--gold);flex:none}
+
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 70% 20%,#efe1d3,transparent 50%),var(--bg)}
+.lg{background:var(--card);border-radius:28px;padding:44px 38px;width:min(400px,100%);box-shadow:0 30px 80px -30px rgba(60,40,30,.35);text-align:center}
+.lg .mono{width:64px;height:64px;font-size:26px;margin:0 auto 18px}
+.lg h1{font-family:"Cormorant Garamond",serif;font-weight:400;font-size:34px}
+.lg p{color:var(--mut);margin:4px 0 26px}
+.lg input{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:#fff;outline:none}
+.lg input:focus{border-color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:999px;background:var(--ink);color:#fbf6f1;font-size:14px;letter-spacing:.03em}
+.btn.w{width:100%}
+.btn.gold{background:var(--gold)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:8px 14px;font-size:13px}
+
+/* layout */
+#app{display:none;min-height:100vh}
+aside{position:fixed;inset:0 auto 0 0;width:250px;background:#24180f;color:#efe3d6;padding:26px 18px;display:flex;flex-direction:column;gap:6px}
+aside .brand{display:flex;gap:12px;align-items:center;padding:0 8px 26px}
+aside .brand b{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:20px;display:block;line-height:1}
+aside .brand small{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#a8988a}
+.nv{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;color:#cdbdae;font-size:15px;text-align:left;width:100%}
+.nv svg{width:19px;height:19px;flex:none}
+.nv.on{background:rgba(216,191,147,.14);color:#fff}
+.nv .cnt{margin-left:auto;background:var(--gold);color:#fff;border-radius:999px;font-size:11px;padding:1px 8px}
+aside .foot{margin-top:auto;font-size:12px;color:#8f7f72;padding:0 10px}
+aside .foot a{color:#cdbdae}
+main{margin-left:250px;padding:30px 38px 60px;max-width:1240px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+.top h1{font-family:"Cormorant Garamond",serif;font-weight:400;font-size:42px;line-height:1}
+.top .sub{color:var(--mut);margin-top:6px}.top .sub::first-letter{text-transform:uppercase}
+.bell{position:relative;width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
+.bell i{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:#c0574a;border:2px solid var(--card)}
+.grid{display:grid;gap:18px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g2{grid-template-columns:1.5fr 1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.card h3{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:500;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.kpi .v{font-family:"Cormorant Garamond",serif;font-size:42px;line-height:1}
+.kpi .l{color:var(--mut);font-size:13px;margin-top:6px}
+.kpi .t{font-size:12px;color:var(--ok);margin-top:4px}
+.appt{display:flex;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.appt:first-of-type{border-top:0}
+.appt .tm{font-family:"Cormorant Garamond",serif;font-size:24px;width:62px}
+.appt .who{flex:1;min-width:0}
+.appt .who b{font-weight:500}
+.appt .who small{display:block;color:var(--mut)}
+.tag{font-size:11px;letter-spacing:.06em;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.tag.new{background:#2b2420;color:#fff}
+.tag.gold{background:#f3e7d3;color:#8c6a36}
+.tag.ok{background:#e4eee6;color:var(--ok)}
+.now{border-left:3px solid var(--gold);padding-left:13px;margin-left:-16px}
+.mini-st{display:flex;gap:3px}
+.mini-st i{width:9px;height:9px;border-radius:50%;border:1px solid var(--gold2)}
+.mini-st i.f{background:var(--gold);border-color:var(--gold)}
+.empty{color:var(--mut);padding:20px 0;text-align:center}
+
+/* agenda */
+.wk{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:10px;overflow-x:auto}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;min-height:300px}
+.day.today{border-color:var(--gold)}
+.day .dh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.day .dh b{font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:500}
+.day .dh span{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+.ev{background:var(--soft);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px;border-left:3px solid var(--gold2);cursor:pointer}
+.ev.on{background:#2b2420;color:#fff;border-color:var(--gold)}
+.ev small{display:block;opacity:.7}
+.closed{color:var(--mut);font-size:13px;text-align:center;padding-top:40px}
+.wknav{display:flex;gap:8px;align-items:center}
+
+/* table */
+.search{width:100%;padding:13px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:14px;outline:none}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:500;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.row:hover td{background:#fbf7f2;cursor:pointer}
+.av{width:34px;height:34px;border-radius:50%;background:var(--soft);display:inline-grid;place-items:center;font-size:13px;color:var(--gold);font-weight:500;margin-right:10px;vertical-align:middle}
+
+/* drawer */
+.dr{position:fixed;inset:0;background:rgba(43,36,32,.35);display:none;z-index:50}
+.dr.open{display:block}
+.drp{position:absolute;right:0;top:0;bottom:0;width:min(420px,100%);background:var(--bg);padding:28px;overflow:auto;animation:sl .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes sl{from{transform:translateX(40px);opacity:0}}
+.drp .x{float:right;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);font-size:18px}
+.bigst{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.bigst i{aspect-ratio:1;border-radius:50%;border:1.5px dashed var(--gold2);display:grid;place-items:center;font-style:normal;color:#fff}
+.bigst i.f{background:var(--gold);border:0}
+.bigst i.f::before{content:"✦"}
+.bigst i.g{border-style:solid;color:var(--gold)}
+.bigst i.g::before{content:"♡"}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:14px;margin-top:10px}
+.kv span:nth-child(odd){color:var(--mut)}
+
+/* loyalty */
+.passbig{border-radius:22px;background:linear-gradient(160deg,#f6ece2,#e3cfbd);padding:22px;max-width:360px;box-shadow:0 20px 40px -20px rgba(60,40,30,.35)}
+.passbig small{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.bar{height:8px;border-radius:8px;background:var(--soft);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:8px}
+
+/* settings */
+.set{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--line);gap:14px}
+.set:first-of-type{border-top:0}
+.sw{width:46px;height:27px;border-radius:999px;background:#d9cfc6;position:relative;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on{background:var(--gold)}
+.sw.on::after{left:22px}
+
+/* mail preview */
+.mail{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.mail .mh{padding:12px 16px;background:var(--soft);font-size:13px;color:var(--mut)}
+.mail .mb{padding:18px}
+
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;z-index:99;transition:.3s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.demo{background:#f3e7d3;color:#7a5c2e;font-size:13px;padding:8px 14px;border-radius:12px;margin-bottom:18px}
+
+/* mobile */
+.mnav{display:none}
+@media(max-width:900px){
+  aside{display:none}
+  main{margin-left:0;padding:20px 16px 100px}
+  .g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}
+  .top h1{font-size:34px}
+  .mnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:rgba(36,24,15,.97);backdrop-filter:blur(10px);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:40;justify-content:space-around}
+  .mnav .nv{flex-direction:column;gap:3px;font-size:11px;padding:6px 4px;width:auto}
+  .mnav .nv .cnt{display:none}
+  .hide-m{display:none}
+  .wk{grid-template-columns:repeat(7,150px)}
+}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form class="lg" id="lgf">
+    <div class="mono">NE</div>
+    <h1>Welkom terug</h1>
+    <p>Log in op het dashboard van Nails by Eliene</p>
+    <input type="email" value="eliene@nailsbyeliene.nl" aria-label="E-mail">
+    <input type="password" value="demodemo" aria-label="Wachtwoord">
+    <button class="btn w" style="margin-top:6px">Inloggen</button>
+    <p style="font-size:12px;margin:16px 0 0">Demo: klik op inloggen</p>
+  </form>
+</div>
+
+<div id="app">
+  <aside>
+    <div class="brand"><span class="mono">NE</span><span><b>Nails by Eliene</b><small>Dashboard</small></span></div>
+    <div id="nav"></div>
+    <div class="foot">Powered by OnePlume<br><a href="index.html">← Naar de website</a></div>
+  </aside>
+  <main id="main"></main>
+  <nav class="mnav" id="mnav"></nav>
+</div>
+
+<div class="dr" id="dr"><div class="drp" id="drp"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+const N = NBE, $ = s => document.querySelector(s);
+const IC = {
+  today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  agenda: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  klanten: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.6 5.2"/></svg>',
+  loyalty: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="13" rx="3"/><circle cx="8" cy="12.5" r="1.6"/><circle cx="12.5" cy="12.5" r="1.6"/><circle cx="17" cy="12.5" r="1.6"/></svg>',
+  inst: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>'
+};
+const TABS = [['today', 'Vandaag'], ['agenda', 'Agenda'], ['klanten', 'Klanten'], ['loyalty', 'Spaarkaart'], ['inst', 'Instellingen']];
+let tab = 'today', wkOff = 0;
+const todayIso = N.iso(new Date());
+const fmtD = iso => N.nice(new Date(iso + 'T00:00'));
+const ini = n => n.split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase();
+const stampsHtml = (n, cls = 'mini-st') => `<span class="${cls}">${Array.from({ length: N.CARD.stamps }, (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`).join('')}</span>`;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2600); }
+
+$('#lgf').onsubmit = e => { e.preventDefault(); N.store('nbe_in', 1); start(); };
+if (N.store('nbe_in')) start();
+function start() { $('#login').style.display = 'none'; $('#app').style.display = 'block'; draw(); }
+
+function navHtml() {
+  const newCount = N.allAppointments().filter(a => a.online && !a.seen).length;
+  return TABS.map(([k, l]) => `<button class="nv ${tab === k ? 'on' : ''}" data-tab="${k}">${IC[k]}<span>${l}</span>${k === 'today' && newCount ? `<span class="cnt">${newCount}</span>` : ''}</button>`).join('');
+}
+function draw() {
+  $('#nav').innerHTML = navHtml(); $('#mnav').innerHTML = navHtml();
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); scrollTo(0, 0); });
+  ({ today: vToday, agenda: vAgenda, klanten: vKlanten, loyalty: vLoyalty, inst: vInst })[tab]();
+}
+const header = (t, sub, right = '') => `<div class="top"><div><h1>${t}</h1><div class="sub">${sub}</div></div><div style="display:flex;gap:10px;align-items:center">${right}<button class="bell" id="bell" title="Meldingen">🔔${N.allAppointments().some(a => a.online) ? '<i></i>' : ''}</button></div></div>`;
+function wireBell() { const b = $('#bell'); if (b) b.onclick = showMail; }
+
+function apptRow(a, opts = {}) {
+  const s = N.svc(a.service); const c = N.customers().find(x => x.email === a.email);
+  const nowM = new Date().getHours() * 60 + new Date().getMinutes();
+  const isNow = a.date === todayIso && N.toMin(a.time) <= nowM && nowM < N.toMin(a.time) + s.min;
+  return `<div class="appt ${isNow ? 'now' : ''}" data-appt="${a.id}" style="cursor:pointer">
+    <div class="tm">${a.time}</div>
+    <div class="who"><b>${a.name}</b> ${a.online ? '<span class="tag new">Online geboekt</span>' : ''}<small>${s.name} · ${s.min} min${opts.date ? ' · ' + fmtD(a.date) : ''}</small></div>
+    ${c ? `<span class="hide-m">${stampsHtml(c.stamps)}</span>` : ''}
+    <span class="serif hide-m" style="font-size:20px;width:46px;text-align:right">€${s.price}</span></div>`;
+}
+function wireAppts() { document.querySelectorAll('[data-appt]').forEach(el => el.onclick = () => openAppt(el.dataset.appt)); }
+
+function vToday() {
+  const all = N.allAppointments(); const td = all.filter(a => a.date === todayIso);
+  const upcoming = all.filter(a => a.date > todayIso).slice(0, 5);
+  const online = all.filter(a => a.online).slice().reverse();
+  const omzet = td.reduce((t, a) => t + N.svc(a.service).price, 0);
+  const custs = N.customers(); const near = custs.filter(c => c.stamps >= N.CARD.stamps - 2).sort((a, b) => b.stamps - a.stamps);
+  const weekN = all.filter(a => a.date >= todayIso && a.date <= N.iso(N.addDays(new Date(), 6))).length;
+  const open = N.HOURS[new Date().getDay()];
+  $('#main').innerHTML = header('Goedendag, Eliene', fmtD(todayIso) + (open ? ' · open ' + open[0] + ' tot ' + open[1] : ' · vandaag gesloten')) + `
+    ${online.length ? `<div class="card" style="margin-bottom:18px;border-color:var(--gold2);background:#fffaf3"><h3>Nieuwe online boekingen <span class="tag gold">${online.length}</span></h3>${online.slice(0, 4).map(a => apptRow(a, { date: true })).join('')}</div>` : ''}
+    <div class="grid g4" style="margin-bottom:18px">
+      <div class="card kpi"><div class="v">${td.length}</div><div class="l">Afspraken vandaag</div></div>
+      <div class="card kpi"><div class="v">€${omzet}</div><div class="l">Verwachte omzet vandaag</div></div>
+      <div class="card kpi"><div class="v">${weekN}</div><div class="l">Afspraken komende 7 dagen</div></div>
+      <div class="card kpi"><div class="v">${custs.filter(c => c.wallet).length}</div><div class="l">Spaarkaarten in de Wallet</div><div class="t">↑ 4 deze maand</div></div>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h3>Vandaag <button class="btn sm ghost" id="addA">+ Afspraak</button></h3>${td.length ? td.map(a => apptRow(a)).join('') : `<div class="empty">${open ? 'Nog geen afspraken vandaag.' : 'Vandaag is de salon gesloten. Geniet ervan ✦'}</div>`}
+        ${upcoming.length ? `<h3 style="margin-top:24px">Hierna</h3>${upcoming.map(a => apptRow(a, { date: true })).join('')}` : ''}</div>
+      <div class="card"><h3>Bijna een beloning</h3>${near.map(c => `<div class="appt" data-cust="${c.email}" style="cursor:pointer"><span class="av">${ini(c.name)}</span><div class="who"><b>${c.name}</b><small>${c.stamps >= N.CARD.stamps ? 'Beloning klaar om in te wisselen' : 'Nog ' + (N.CARD.stamps - c.stamps) + ' stempel' + (N.CARD.stamps - c.stamps > 1 ? 's' : '')}</small></div>${stampsHtml(c.stamps)}</div>`).join('')}
+        <p style="color:var(--mut);font-size:13px;margin-top:14px">Deze klanten krijgen automatisch een melding in hun Wallet zodra ze nog één stempel nodig hebben.</p></div>
+    </div>`;
+  wireAppts(); wireCust(); wireBell(); $('#addA').onclick = addAppt;
+}
+
+function vAgenda() {
+  const base = new Date(); base.setHours(0, 0, 0, 0); const mon = N.addDays(base, -((base.getDay() + 6) % 7) + wkOff * 7);
+  const all = N.allAppointments();
+  let cols = ''; for (let i = 0; i < 7; i++) {
+    const d = N.addDays(mon, i); const id = N.iso(d); const h = N.HOURS[d.getDay()]; const ev = all.filter(a => a.date === id);
+    cols += `<div class="day ${id === todayIso ? 'today' : ''}"><div class="dh"><span>${N.DAYS_S[d.getDay()]}</span><b>${d.getDate()}</b></div>${h ? (ev.map(a => `<div class="ev ${a.online ? 'on' : ''}" data-appt="${a.id}"><b>${a.time}</b> ${a.name.split(' ')[0]}<small>${N.svc(a.service).name}</small></div>`).join('') || '<div class="closed">Vrij</div>') : '<div class="closed">Gesloten</div>'}</div>`;
+  }
+  $('#main').innerHTML = header('Agenda', 'Week van ' + mon.getDate() + ' ' + N.MONTHS[mon.getMonth()], `<div class="wknav"><button class="btn sm ghost" id="pw">←</button><button class="btn sm ghost" id="tw">Deze week</button><button class="btn sm ghost" id="nw">→</button><button class="btn sm" id="addA">+ Afspraak</button></div>`) +
+    `<div class="wk">${cols}</div><p style="color:var(--mut);font-size:13px;margin-top:14px">Donker = online geboekt via de website. Klik op een afspraak om te verzetten of te annuleren.</p>`;
+  $('#pw').onclick = () => { wkOff--; draw(); }; $('#nw').onclick = () => { wkOff++; draw(); }; $('#tw').onclick = () => { wkOff = 0; draw(); };
+  $('#addA').onclick = addAppt; wireAppts(); wireBell();
+}
+
+function vKlanten(q = '') {
+  const all = N.allAppointments();
+  const list = N.customers().filter(c => (c.name + c.email + c.phone).toLowerCase().includes(q.toLowerCase())).sort((a, b) => a.name.localeCompare(b.name));
+  $('#main').innerHTML = header('Klanten', N.customers().length + ' klanten') + `<input class="search" id="q" placeholder="Zoek op naam, e-mail of telefoon" value="${q}">
+    <div class="card" style="padding:6px 10px"><table><thead><tr><th>Klant</th><th class="hide-m">Telefoon</th><th class="hide-m">Bezoeken</th><th>Spaarkaart</th><th class="hide-m">Volgende afspraak</th></tr></thead><tbody>
+    ${list.map(c => { const nx = all.find(a => a.email === c.email && a.date >= todayIso); return `<tr class="row" data-cust="${c.email}"><td><span class="av">${ini(c.name)}</span>${c.name} ${c.isNew ? '<span class="tag new">Nieuw</span>' : ''}</td><td class="hide-m">${c.phone}</td><td class="hide-m">${c.visits}</td><td>${stampsHtml(c.stamps)}</td><td class="hide-m" style="text-transform:capitalize">${nx ? fmtD(nx.date) + ', ' + nx.time : '<span style="color:var(--mut)">Geen</span>'}</td></tr>`; }).join('')}
+    </tbody></table></div>`;
+  const qi = $('#q'); qi.oninput = () => { vKlanten(qi.value); const n = $('#q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
+  wireCust(); wireBell();
+}
+function wireCust() { document.querySelectorAll('[data-cust]').forEach(el => el.onclick = () => openCust(el.dataset.cust)); }
+
+function openCust(email) {
+  const c = N.customers().find(x => x.email === email); if (!c) return;
+  const hist = N.allAppointments().filter(a => a.email === email);
+  const full = c.stamps >= N.CARD.stamps;
+  $('#drp').innerHTML = `<button class="x" id="dx">×</button><span class="av" style="width:52px;height:52px;font-size:18px">${ini(c.name)}</span>
+    <h2 class="serif" style="font-weight:400;font-size:34px;margin-top:10px">${c.name}</h2>
+    <div class="kv"><span>Telefoon</span><span>${c.phone}</span><span>E-mail</span><span>${c.email}</span><span>Bezoeken</span><span>${c.visits}</span><span>Wallet</span><span>${c.wallet ? '<span class="tag ok">Toegevoegd</span>' : '<span class="tag">Nog niet</span>'}</span></div>
+    <div class="card" style="margin-top:20px"><h3>Spaarkaart <span>${c.stamps} / ${N.CARD.stamps}</span></h3>
+      <div class="bigst">${Array.from({ length: N.CARD.stamps }, (_, i) => `<i class="${i < c.stamps ? 'f' : (i === N.CARD.stamps - 1 ? 'g' : '')}"></i>`).join('')}</div>
+      ${full ? `<button class="btn gold w" id="rw">Beloning inwisselen (${N.CARD.reward})</button>` : `<button class="btn w" id="st">+ Stempel geven</button>`}
+      <p style="color:var(--mut);font-size:12px;margin-top:10px;text-align:center">In de salon scan je de kaart met de telefoon. Dit kan ook met de hand.</p></div>
+    <div class="card" style="margin-top:14px"><h3>Afspraken</h3>${hist.length ? hist.slice().reverse().slice(0, 6).map(a => `<div class="appt"><div class="who"><b style="text-transform:capitalize">${fmtD(a.date)}, ${a.time}</b><small>${N.svc(a.service).name}</small></div>${a.date >= todayIso ? '<span class="tag gold">Gepland</span>' : '<span class="tag">Geweest</span>'}</div>`).join('') : '<div class="empty">Nog geen afspraken</div>'}</div>`;
+  $('#dr').classList.add('open'); $('#dx').onclick = closeDr;
+  const st = $('#st'); if (st) st.onclick = () => { N.setStamps(email, { stamps: c.stamps + 1, visits: c.visits + 1 }); toast('Stempel gegeven aan ' + c.name.split(' ')[0] + ' ✦'); openCust(email); draw(); };
+  const rw = $('#rw'); if (rw) rw.onclick = () => { N.setStamps(email, { stamps: 0 }); toast('Beloning ingewisseld. De kaart begint opnieuw.'); openCust(email); draw(); };
+}
+function closeDr() { $('#dr').classList.remove('open'); }
+$('#dr').onclick = e => { if (e.target.id === 'dr') closeDr(); };
+
+function openAppt(id) {
+  const a = N.allAppointments().find(x => x.id === id); if (!a) return; const s = N.svc(a.service);
+  $('#drp').innerHTML = `<button class="x" id="dx">×</button><div class="tag ${a.online ? 'new' : ''}" style="display:inline-block">${a.online ? 'Online geboekt' : 'Afspraak'}</div>
+    <h2 class="serif" style="font-weight:400;font-size:34px;margin-top:12px">${s.name}</h2>
+    <p style="color:var(--mut);text-transform:capitalize">${fmtD(a.date)} · ${a.time} tot ${N.toTime(N.toMin(a.time) + s.min)}</p>
+    <div class="kv" style="margin-top:18px"><span>Klant</span><span>${a.name}</span><span>Telefoon</span><span>${a.phone}</span><span>E-mail</span><span>${a.email}</span><span>Prijs</span><span>€${s.price}</span>${a.note ? `<span>Wensen</span><span>${a.note.replace(/</g, '&lt;')}</span>` : ''}</div>
+    <div style="display:grid;gap:10px;margin-top:24px"><button class="btn" id="oc">Klantkaart openen</button><button class="btn ghost" id="mv">Verzetten</button><button class="btn ghost" id="cx" style="color:#a3473b">Annuleren</button></div>
+    <p style="color:var(--mut);font-size:12px;margin-top:14px">Bij verzetten of annuleren krijgt de klant automatisch een e-mail.</p>`;
+  $('#dr').classList.add('open'); $('#dx').onclick = closeDr;
+  $('#oc').onclick = () => openCust(a.email);
+  $('#mv').onclick = () => toast('Kies een nieuw moment in de agenda. De klant krijgt een e-mail.');
+  $('#cx').onclick = () => { const r = N.store('nbe_removed') || []; r.push(a.id); N.store('nbe_removed', r); closeDr(); toast('Afspraak geannuleerd. ' + a.name.split(' ')[0] + ' heeft een e-mail gekregen.'); draw(); };
+}
+
+function addAppt() {
+  const cs = N.customers();
+  $('#drp').innerHTML = `<button class="x" id="dx">×</button><h2 class="serif" style="font-weight:400;font-size:34px">Nieuwe afspraak</h2>
+    <form id="af" style="display:grid;gap:10px;margin-top:18px">
+      <select name="c" class="search" style="margin:0">${cs.map(c => `<option value="${c.email}">${c.name}</option>`).join('')}</select>
+      <select name="s" class="search" style="margin:0">${N.SERVICES.map(s => `<option value="${s.id}">${s.name} (${s.min} min)</option>`).join('')}</select>
+      <input name="d" type="date" class="search" style="margin:0" value="${todayIso}" required>
+      <input name="t" type="time" class="search" style="margin:0" value="14:00" step="900" required>
+      <button class="btn">Opslaan</button></form>`;
+  $('#dr').classList.add('open'); $('#dx').onclick = closeDr;
+  $('#af').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target); const c = cs.find(x => x.email === f.get('c'));
+    N.addBooking({ id: 'm' + Date.now(), service: f.get('s'), date: f.get('d'), time: f.get('t'), name: c.name, email: c.email, phone: c.phone });
+    closeDr(); toast('Afspraak opgeslagen. ' + c.name.split(' ')[0] + ' krijgt een bevestiging.'); draw(); };
+}
+
+function vLoyalty() {
+  const cs = N.customers(); const tot = cs.reduce((t, c) => t + c.stamps, 0);
+  const dist = Array.from({ length: N.CARD.stamps + 1 }, (_, i) => cs.filter(c => Math.min(c.stamps, N.CARD.stamps) === i).length); const mx = Math.max(...dist);
+  $('#main').innerHTML = header('Spaarkaart', 'Je digitale spaarkaart in de Wallet') + `
+    <div class="grid g4" style="margin-bottom:18px">
+      <div class="card kpi"><div class="v">${cs.filter(c => c.wallet).length}</div><div class="l">Kaarten in de Wallet</div></div>
+      <div class="card kpi"><div class="v">${tot + 23}</div><div class="l">Stempels gegeven deze maand</div></div>
+      <div class="card kpi"><div class="v">6</div><div class="l">Beloningen ingewisseld</div></div>
+      <div class="card kpi"><div class="v">72%</div><div class="l">Klanten komt terug binnen 5 weken</div><div class="t">↑ 9% sinds de spaarkaart</div></div>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h3>Waar staan je klanten</h3>
+        ${dist.map((n, i) => `<div style="display:flex;align-items:center;gap:12px;margin:8px 0"><span style="width:84px;font-size:13px;color:var(--mut)">${i === N.CARD.stamps ? 'Beloning' : i + ' stempel' + (i === 1 ? '' : 's')}</span><div class="bar" style="flex:1;margin:0"><i style="width:${mx ? n / mx * 100 : 0}%"></i></div><span style="width:20px;text-align:right">${n}</span></div>`).join('')}
+      </div>
+      <div class="card"><h3>Jouw kaart</h3>
+        <div class="passbig"><div style="display:flex;justify-content:space-between;align-items:center"><span class="mono">NE</span><div style="text-align:right"><small>Stempels</small><div class="serif" style="font-size:26px">5 / ${N.CARD.stamps}</div></div></div>
+        <div class="serif" style="font-size:26px;margin-top:14px">Nails by Eliene</div>
+        <div class="bigst" style="margin:12px 0">${Array.from({ length: N.CARD.stamps }, (_, i) => `<i class="${i < 5 ? 'f' : (i === N.CARD.stamps - 1 ? 'g' : '')}"></i>`).join('')}</div>
+        <small>Beloning</small><div style="font-size:14px">${N.CARD.reward}</div></div>
+        <div class="set" style="margin-top:12px"><span>Aantal stempels</span><b>${N.CARD.stamps}</b></div>
+        <div class="set"><span>Beloning</span><b style="text-align:right">€15 korting</b></div>
+        <div class="set"><span>Melding als klant in de buurt is</span><button class="sw on" data-sw></button></div>
+        <div class="set"><span>Melding bij nog 1 stempel</span><button class="sw on" data-sw></button></div>
+      </div>
+    </div>`;
+  wireSw(); wireBell();
+}
+
+function vInst() {
+  $('#main').innerHTML = header('Instellingen', 'Behandelingen, openingstijden en meldingen') + `
+    <div class="grid g2">
+      <div class="card"><h3>Behandelingen <button class="btn sm ghost" onclick="toast('Hier voeg je een nieuwe behandeling toe.')">+ Nieuw</button></h3>
+        ${N.SERVICES.map(s => `<div class="set"><div><b style="font-weight:500">${s.name}</b><div style="color:var(--mut);font-size:13px">${s.min} min</div></div><div style="display:flex;gap:14px;align-items:center"><span class="serif" style="font-size:22px">€${s.price}</span><button class="sw on" data-sw></button></div></div>`).join('')}
+      </div>
+      <div>
+        <div class="card"><h3>Openingstijden</h3>${[1, 2, 3, 4, 5, 6, 0].map(d => { const h = N.HOURS[d]; return `<div class="set"><span style="text-transform:capitalize">${N.DAYS[d]}</span><span style="color:${h ? 'inherit' : 'var(--mut)'}">${h ? h[0] + ' tot ' + h[1] : 'Gesloten'}</span></div>`; }).join('')}
+          <button class="btn ghost w" style="margin-top:12px" onclick="toast('Hier blokkeer je een vrije dag of vakantie.')">Vrije dag of vakantie blokkeren</button></div>
+        <div class="card" style="margin-top:18px"><h3>Meldingen</h3>
+          <div class="set"><span>E-mail bij elke nieuwe boeking</span><button class="sw on" data-sw></button></div>
+          <div class="set"><span>Bevestiging naar de klant</span><button class="sw on" data-sw></button></div>
+          <div class="set"><span>Herinnering 24 uur van tevoren</span><button class="sw on" data-sw></button></div>
+          <div class="set"><span>Klant mag online annuleren tot</span><b>24 uur van tevoren</b></div>
+          <button class="btn ghost w" style="margin-top:12px" id="pm">Voorbeeld e-mail bekijken</button></div>
+      </div>
+    </div>`;
+  wireSw(); wireBell(); $('#pm').onclick = showMail;
+}
+function wireSw() { document.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => b.classList.toggle('on')); }
+
+function showMail() {
+  const a = N.allAppointments().filter(x => x.online).pop() || N.allAppointments().find(x => x.date >= todayIso); const s = N.svc(a.service);
+  $('#drp').innerHTML = `<button class="x" id="dx">×</button><h2 class="serif" style="font-weight:400;font-size:30px;margin-bottom:16px">E-mail die je ontvangt</h2>
+    <div class="mail"><div class="mh"><b>Nieuwe boeking: ${a.name}</b><br>Van: Nails by Eliene &lt;boekingen@nailsbyeliene.nl&gt;</div>
+    <div class="mb"><span class="mono" style="margin-bottom:14px">NE</span><p class="serif" style="font-size:24px;margin-bottom:10px">Er is een nieuwe afspraak geboekt</p>
+    <div class="kv"><span>Klant</span><span>${a.name}</span><span>Behandeling</span><span>${s.name}</span><span>Wanneer</span><span style="text-transform:capitalize">${fmtD(a.date)}, ${a.time}</span><span>Telefoon</span><span>${a.phone}</span><span>Prijs</span><span>€${s.price}</span></div>
+    <button class="btn sm" style="margin-top:16px" onclick="closeDr();tab='agenda';draw()">Bekijk in je agenda</button></div></div>`;
+  $('#dr').classList.add('open'); $('#dx').onclick = closeDr;
+  N.store('nbe_bookings', (N.store('nbe_bookings') || []).map(b => Object.assign(b, { seen: true })));
+}
+</script>
+</body>
+</html>
