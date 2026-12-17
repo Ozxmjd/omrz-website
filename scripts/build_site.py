@@ -280,7 +280,9 @@ SERVICE_SHOT = {  # one designed example per service, used for every audience
               desc={"nl": "Voorbeeld: planning, omzet en opdrachten van een schoonmaakbedrijf op één scherm.",
                     "en": "Example: a cleaning company's schedule, revenue and jobs on one screen."}),
 }
-SERVICE_SHOT["software"] = SERVICE_SHOT["dash"]
+SERVICE_SHOT["software"] = dict(key="s-portal", img="software-portal.jpg", name={"nl": "Software op maat", "en": "Custom software"},
+              desc={"nl": "Voorbeeld: klantportaal en app voor een fysiotherapiepraktijk, met afspraken, facturen en documenten.",
+                    "en": "Example: client portal and app for a physiotherapy practice, with appointments, invoices and documents."})
 SERVICE_SHOT["auto"] = SERVICE_SHOT["dash"]
 REEL = [("web", "bouw"), ("web", "advocaten"), ("loyalty", "cafes"), ("loyalty", "delis"), ("loyalty", "thee"), ("brand", "beauty"), ("software", "schoonmaak")]
 
@@ -762,7 +764,7 @@ def custom(lang):
             ("dash", "Dashboards", "Al je cijfers op één scherm: omzet, klanten, planning of voorraad. Live en overzichtelijk.",
              ["Omzet en klanten in één blik", "Planning per team of medewerker", "Op telefoon en laptop"], "dash-helder.jpg"),
             ("software", "Software op maat", "Interne tools, klantportalen en apps die precies doen wat jouw zaak nodig heeft.",
-             ["Klantportalen en apps", "Planning en administratie", "Gebouwd rond jouw werkwijze"], None),
+             ["Klantportalen en apps", "Planning en administratie", "Gebouwd rond jouw werkwijze"], "software-portal.jpg"),
             ("auto", "Koppelingen & automatisering", "Systemen die met elkaar praten, zodat je minder overtypt en minder mist.",
              ["Koppelingen met je kassa of boekhouding", "Automatische mails en herinneringen", "Minder handwerk"], None),
         ]
@@ -795,7 +797,7 @@ def custom(lang):
             ("dash", "Dashboards", "All your numbers on one screen: revenue, customers, schedules or stock. Live and clear.",
              ["Revenue and customers at a glance", "Schedules per team or employee", "On phone and laptop"], "dash-helder.jpg"),
             ("software", "Custom software", "Internal tools, customer portals and apps that do exactly what your business needs.",
-             ["Customer portals and apps", "Scheduling and admin", "Built around how you work"], None),
+             ["Customer portals and apps", "Scheduling and admin", "Built around how you work"], "software-portal.jpg"),
             ("auto", "Integrations & automation", "Systems that talk to each other, so you retype less and miss less.",
              ["Links with your till or accounting", "Automatic emails and reminders", "Less manual work"], None),
         ]
@@ -816,7 +818,7 @@ def custom(lang):
 
     def visual(k, img):
         if img:
-            pos = ' style="object-position:left top"' if img.startswith("dash") else ""
+            pos = ' style="object-position:left top"' if img.startswith("dash") else (' style="object-position:center"' if img.startswith("software") else "")
             return f'<div class="pg-img"><img src="{r}images/clients/{img}" alt=""{pos} loading="lazy"></div>'
         if k == "shop":
             prods = "".join(f'<div class="ps-p"><i style="background:{c}"></i><b>{n}</b><span>{pr}</span></div>' for c, n, pr in
