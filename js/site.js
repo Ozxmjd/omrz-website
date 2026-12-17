@@ -134,47 +134,122 @@
   io.observe(deck);
 })();
 
-// Hero (Pentagram style): full-width slides with a small "Wij maken [x] voor [y]" bar in the middle.
-// The audience list depends on the chosen service, sorted A to Z, with a search box and "Anders".
+// Hero (Pentagram style): full-width slides with a small "Wij maken [x] voor [y]" bar.
+// Clicking a word blurs the whole page and shows a panel of choices (audience list has a search box).
 (function () {
   'use strict';
   var hero = document.getElementById('reel');
   var dataEl = document.getElementById('reelData');
   if (!hero || !dataEl) return;
   var D = JSON.parse(dataEl.textContent);
+  var lang = document.documentElement.lang || 'nl';
   var slides = hero.querySelectorAll('.slide');
   var cap = document.getElementById('cap'), capName = document.getElementById('capName'), capDesc = document.getElementById('capDesc');
   var words = { s: hero.querySelector('.word[data-pick="s"]'), c: hero.querySelector('.word[data-pick="c"]') };
-  var menus = { s: hero.querySelector('.menu[data-pick="s"]'), c: hero.querySelector('.menu[data-pick="c"]') };
-  var search = menus.c.querySelector('.msearch'), list = menus.c.querySelector('.mlist');
   var state = { s: D.reel[0][0], c: D.reel[0][1] };
-  var idx = 0, timer = null, resumeT = null;
+  var idx = 0, timer = null, resumeT = null, openW = null, lastFocus = null;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var caret = '<svg class="caret" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function cap1(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
   function label(w, v) { return w === 's' ? D.serv[v] : (v === 'other' ? D.other : D.sect[v]); }
   function audFor(s) {
     return (D.aud[s] || []).filter(function (k, i, a) { return a.indexOf(k) === i; })
-      .sort(function (a, b) { return D.sect[a].localeCompare(D.sect[b], document.documentElement.lang || 'nl'); });
+      .sort(function (a, b) { return D.sect[a].localeCompare(D.sect[b], lang); });
   }
-  function buildList(q) {
+
+  // ---- overlay
+  var ov = document.createElement('div');
+  ov.className = 'picker'; ov.hidden = true;
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  ov.innerHTML = '<button type="button" class="pk-close" aria-label="' + esc(D.close) + '"><span></span><span></span></button>' +
+    '<div class="pk-panel"><input type="search" class="pk-search" placeholder="' + esc(D.search) + '" aria-label="' + esc(D.search) + '" autocomplete="off">' +
+    '<div class="pk-chips" role="listbox"></div>' +
+    '<p class="pk-sent"><span class="pk-f">' + esc(D.lead) + '</span> <button type="button" class="pk-w" data-w="s"></button> <span class="pk-f">' + esc(D.mid) + '</span> <button type="button" class="pk-w" data-w="c"></button></p></div>';
+  document.body.appendChild(ov);
+  var chips = ov.querySelector('.pk-chips'), search = ov.querySelector('.pk-search');
+  var pkW = { s: ov.querySelector('.pk-w[data-w="s"]'), c: ov.querySelector('.pk-w[data-w="c"]') };
+
+  function fillChips(q) {
     q = (q || '').trim().toLowerCase();
-    var keys = audFor(state.s).filter(function (k) { return !q || D.sect[k].toLowerCase().indexOf(q) > -1; });
-    var html = keys.map(function (k) {
-      return '<li role="option" tabindex="-1" data-v="' + k + '" aria-selected="' + (k === state.c) + '">' + D.sect[k].charAt(0).toUpperCase() + D.sect[k].slice(1) + '</li>';
-    }).join('');
-    if (!keys.length) html = '<li class="mnone" aria-disabled="true">' + D.none + '</li>';
-    html += '<li role="option" tabindex="-1" class="mother" data-v="other" aria-selected="' + (state.c === 'other') + '">' + D.otherLabel + '</li>';
-    list.innerHTML = html;
+    var html;
+    if (openW === 's') {
+      html = Object.keys(D.serv).map(function (k) {
+        return '<button type="button" role="option" class="chip" data-v="' + k + '" aria-selected="' + (k === state.s) + '">' + esc(cap1(D.serv[k])) + '</button>';
+      }).join('');
+    } else {
+      var keys = audFor(state.s).filter(function (k) { return !q || D.sect[k].toLowerCase().indexOf(q) > -1; });
+      html = keys.map(function (k) {
+        return '<button type="button" role="option" class="chip" data-v="' + k + '" aria-selected="' + (k === state.c) + '">' + esc(cap1(D.sect[k])) + '</button>';
+      }).join('');
+      if (!keys.length) html = '<p class="pk-none">' + esc(D.none) + '</p>';
+      html += '<button type="button" role="option" class="chip chip-other" data-v="other" aria-selected="' + (state.c === 'other') + '">' + esc(D.otherLabel) + '</button>';
+    }
+    chips.innerHTML = html;
+    chips.setAttribute('aria-label', openW === 's' ? D.labS : D.labC);
   }
+  function fillSentence() {
+    ['s', 'c'].forEach(function (w) {
+      pkW[w].innerHTML = esc(label(w, state[w])) + caret;
+      pkW[w].classList.toggle('on', w === openW);
+      pkW[w].setAttribute('aria-expanded', w === openW ? 'true' : 'false');
+    });
+  }
+  function open(w) {
+    if (!openW) lastFocus = document.activeElement;
+    openW = w; stop(); if (resumeT) clearTimeout(resumeT);
+    search.value = ''; search.hidden = (w === 's');
+    fillChips(''); fillSentence();
+    ov.hidden = false; document.documentElement.classList.add('pk-open');
+    requestAnimationFrame(function () { ov.classList.add('in'); });
+    ['s', 'c'].forEach(function (x) { words[x].setAttribute('aria-expanded', x === w ? 'true' : 'false'); });
+    if (w === 'c' && window.matchMedia('(min-width: 761px)').matches) search.focus();
+    else (chips.querySelector('[aria-selected="true"]') || chips.querySelector('.chip')).focus();
+  }
+  function close() {
+    if (!openW) return;
+    openW = null; ov.classList.remove('in');
+    document.documentElement.classList.remove('pk-open');
+    ['s', 'c'].forEach(function (x) { words[x].setAttribute('aria-expanded', 'false'); });
+    setTimeout(function () { if (!openW) ov.hidden = true; }, 250);
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    resumeLater();
+  }
+  function choose(v) {
+    state[openW] = v;
+    if (openW === 's' && state.c !== 'other' && audFor(v).indexOf(state.c) === -1) state.c = audFor(v)[0];
+    render(); close();
+  }
+  chips.addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (b) choose(b.dataset.v); });
+  ov.querySelector('.pk-close').addEventListener('click', close);
+  ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+  pkW.s.addEventListener('click', function () { open('s'); });
+  pkW.c.addEventListener('click', function () { open('c'); });
+  search.addEventListener('input', function () { fillChips(search.value); });
+  search.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { var f = chips.querySelector('.chip'); if (f) { e.preventDefault(); choose(f.dataset.v); } }
+  });
+  ov.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key === 'Tab') { // keep focus inside the overlay
+      var f = Array.prototype.slice.call(ov.querySelectorAll('button, input:not([hidden])')).filter(function (x) { return x.offsetParent !== null; });
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  words.s.addEventListener('click', function () { open('s'); });
+  words.c.addEventListener('click', function () { open('c'); });
+
+  // ---- slides
   function setWord(w, v) {
     var t = words[w].querySelector('.word-t');
     var lab = label(w, v);
-    if (w === 's') menus.s.querySelectorAll('li').forEach(function (li) { li.setAttribute('aria-selected', li.dataset.v === v ? 'true' : 'false'); });
     if (t.textContent === lab) return;
     t.classList.add('leave');
     setTimeout(function () { t.textContent = lab; t.classList.remove('leave'); t.classList.add('enter'); void t.offsetWidth; t.classList.remove('enter'); }, 220);
   }
-  function cap1(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
   function render() {
     setWord('s', state.s); setWord('c', state.c);
     var client = (D.clientServ.indexOf(state.s) > -1) ? D.client[state.c] : null;
@@ -196,47 +271,7 @@
   function go(i) { idx = (i + D.reel.length) % D.reel.length; state.s = D.reel[idx][0]; state.c = D.reel[idx][1]; render(); }
   function stop() { if (timer) clearInterval(timer); timer = null; }
   function start() { stop(); if (!reduce) timer = setInterval(function () { go(idx + 1); }, 3500); }
-  function anyOpen() { return !menus.s.hidden || !menus.c.hidden; }
-  function resumeLater() { if (resumeT) clearTimeout(resumeT); resumeT = setTimeout(function () { if (!anyOpen()) start(); }, 9000); }
-  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else if (!anyOpen()) start(); });
-
-  function items(w) { return Array.prototype.slice.call((w === 's' ? menus.s : list).querySelectorAll('li[role="option"]')); }
-  function close(w) { menus[w].hidden = true; words[w].setAttribute('aria-expanded', 'false'); }
-  function open(w) {
-    close(w === 's' ? 'c' : 's'); stop(); if (resumeT) clearTimeout(resumeT);
-    menus[w].hidden = false; words[w].setAttribute('aria-expanded', 'true');
-    if (w === 'c') { search.value = ''; buildList(''); var sel = list.querySelector('[aria-selected="true"]'); if (sel) sel.scrollIntoView({ block: 'nearest' }); search.focus(); }
-    else (menus.s.querySelector('[aria-selected="true"]') || menus.s.querySelector('li')).focus();
-  }
-  function choose(w, v, viaKeyboard) {
-    state[w] = v;
-    if (w === 's' && state.c !== 'other' && audFor(v).indexOf(state.c) === -1) state.c = audFor(v)[0];
-    close(w); render(); resumeLater();
-    if (viaKeyboard) words[w].focus();
-  }
-  ['s', 'c'].forEach(function (w) {
-    words[w].addEventListener('click', function (e) { e.stopPropagation(); if (menus[w].hidden) open(w); else { close(w); resumeLater(); } });
-    menus[w].addEventListener('click', function (e) {
-      var li = e.target.closest('li[role="option"]'); if (!li) return;
-      choose(w, li.dataset.v, e.detail === 0);
-    });
-    menus[w].addEventListener('keydown', function (e) {
-      var its = items(w);
-      var i = its.indexOf(document.activeElement);
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        if (!its.length) return;
-        var n = i === -1 ? (e.key === 'ArrowDown' ? 0 : its.length - 1) : (i + (e.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length;
-        its[n].focus();
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        if (i > -1) choose(w, its[i].dataset.v, true);
-        else if (document.activeElement === search && its.length) choose(w, its[0].dataset.v, true);
-      } else if (e.key === ' ' && i > -1) { e.preventDefault(); choose(w, its[i].dataset.v, true); }
-      else if (e.key === 'Escape') { close(w); words[w].focus(); resumeLater(); }
-    });
-  });
-  search.addEventListener('input', function () { buildList(search.value); });
-  document.addEventListener('click', function (e) { if (!e.target.closest('.pick') && anyOpen()) { close('s'); close('c'); resumeLater(); } });
+  function resumeLater() { if (resumeT) clearTimeout(resumeT); resumeT = setTimeout(function () { if (!openW) start(); }, 9000); }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else if (!openW) start(); });
   render(); start();
 })();

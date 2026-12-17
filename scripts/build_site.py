@@ -282,8 +282,11 @@ def showreel(lang, r):
     made = "Op maat" if lang == "nl" else "Made to measure"
     gdesc = ("{s} voor {c}. Nog geen project, wel iets voor jouw zaak?" if lang == "nl" else "{s} for {c}. No project yet. Something for your business?")
     other = "jouw zaak" if lang == "nl" else "your business"
+    lab_s, lab_c = ("Kies wat we maken", "Kies voor wie") if lang == "nl" else ("Choose what we make", "Choose who for")
+    lead_in, mid = ("Wij maken", "voor") if lang == "nl" else ("We make", "for")
     data = {"serv": serv, "sect": sect, "mock": mock, "client": SECTOR_CLIENT, "clientServ": CLIENT_SERVICES, "caps": caps, "reel": REEL,
-            "aud": SERVICE_AUD, "other": other, "otherLabel": "Anders" if lang == "nl" else "Other",
+            "aud": SERVICE_AUD, "close": "Sluiten" if lang == "nl" else "Close", "labS": lab_s, "labC": lab_c,
+            "lead": lead_in, "mid": mid, "other": other, "otherLabel": "Anders" if lang == "nl" else "Other",
             "search": "Zoek je branche" if lang == "nl" else "Search your industry",
             "none": "Niets gevonden. Kies Anders." if lang == "nl" else "Nothing found. Choose Other.",
             "odesc": "Staat jouw branche er niet bij? Vertel ons wat je zoekt." if lang == "nl" else "Your industry not listed? Tell us what you need.",
@@ -304,9 +307,9 @@ def showreel(lang, r):
   <h1 class="sr-only">{h1}</h1>
   <div class="slides">{slides}</div>
   <div class="filter"><span>{lead_in}</span>
-    <span class="pick"><button type="button" class="word" aria-haspopup="listbox" aria-expanded="false" aria-label="{lab_s}" data-pick="s"><span class="word-t">{escape(serv[s0])}</span>{caret}</button><ul class="menu" role="listbox" aria-label="{lab_s}" data-pick="s" hidden>{opts_s}</ul></span>
+    <span class="pick"><button type="button" class="word" aria-haspopup="dialog" aria-expanded="false" aria-label="{lab_s}" data-pick="s"><span class="word-t">{escape(serv[s0])}</span>{caret}</button></span>
     <span>{mid}</span>
-    <span class="pick"><button type="button" class="word" aria-haspopup="listbox" aria-expanded="false" aria-label="{lab_c}" data-pick="c"><span class="word-t">{escape(sect[c0])}</span>{caret}</button><div class="menu menu-search" data-pick="c" hidden><input type="search" class="msearch" placeholder="{data["search"]}" aria-label="{data["search"]}" autocomplete="off"><ul role="listbox" aria-label="{lab_c}" class="mlist"></ul></div></span></div>
+    <span class="pick"><button type="button" class="word" aria-haspopup="dialog" aria-expanded="false" aria-label="{lab_c}" data-pick="c"><span class="word-t">{escape(sect[c0])}</span>{caret}</button></span></div>
   <a class="cap" id="cap" href="{caps["suki"]["href"]}"><b id="capName">Suki Matcha Club</b><span id="capDesc">{escape(caps["suki"]["desc"])}</span></a>
   <script type="application/json" id="reelData">{json.dumps(data, ensure_ascii=False)}</script>
 </section>'''
