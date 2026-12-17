@@ -275,7 +275,7 @@ WEB_WORK = {  # website designs shown for websites + audience
                    desc={"nl": "Website voor een advocatenkantoor. Rustig, chique en gericht op vertrouwen.",
                          "en": "Website for a law firm. Calm, refined and built on trust."}),
 }
-REEL = [("loyalty", "cafes"), ("web", "bouw"), ("loyalty", "delis"), ("web", "advocaten"), ("loyalty", "thee"), ("brand", "beauty"), ("software", "schoonmaak")]
+REEL = [("web", "bouw"), ("web", "advocaten"), ("loyalty", "cafes"), ("loyalty", "delis"), ("loyalty", "thee"), ("brand", "beauty"), ("software", "schoonmaak")]
 
 
 def showreel(lang, r):
@@ -318,10 +318,10 @@ def showreel(lang, r):
     return f'''<section class="hero2" id="reel" aria-roledescription="carousel">
   <h1 class="sr-only">{h1}</h1>
   <div class="slides">{slides}</div>
-  <div class="filter"><span>{lead_in}</span>
-    <span class="pick"><button type="button" class="word" aria-haspopup="dialog" aria-expanded="false" aria-label="{lab_s}" data-pick="s"><span class="word-t">{escape(serv[s0])}</span>{caret}</button></span>
-    <span>{mid}</span>
-    <span class="pick"><button type="button" class="word" aria-haspopup="dialog" aria-expanded="false" aria-label="{lab_c}" data-pick="c"><span class="word-t">{escape(sect[c0])}</span>{caret}</button></span></div>
+  <div class="filter"><span class="fl1"><span>{lead_in}</span>
+    <span class="pick"><button type="button" class="word" aria-haspopup="dialog" aria-expanded="false" aria-label="{lab_s}" data-pick="s"><span class="word-t">{escape(serv[s0])}</span>{caret}</button></span></span>
+    <span class="fl2"><span>{mid}</span>
+    <span class="pick"><button type="button" class="word" aria-haspopup="dialog" aria-expanded="false" aria-label="{lab_c}" data-pick="c"><span class="word-t">{escape(sect[c0])}</span>{caret}</button></span></span></div>
   <a class="cap" id="cap" href="{caps["suki"]["href"]}"><b id="capName">Suki Matcha Club</b><span id="capDesc">{escape(caps["suki"]["desc"])}</span></a>
   <script type="application/json" id="reelData">{json.dumps(data, ensure_ascii=False)}</script>
 </section>'''

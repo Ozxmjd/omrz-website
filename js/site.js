@@ -147,7 +147,7 @@
   var cap = document.getElementById('cap'), capName = document.getElementById('capName'), capDesc = document.getElementById('capDesc');
   var words = { s: hero.querySelector('.word[data-pick="s"]'), c: hero.querySelector('.word[data-pick="c"]') };
   var state = { s: D.reel[0][0], c: D.reel[0][1] };
-  var idx = 0, timer = null, resumeT = null, openW = null, lastFocus = null;
+  var idx = 0, timer = null, resumeT = null, openW = null, lastFocus = null, first = true;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var caret = '<svg class="caret" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -258,12 +258,25 @@
     var barTop = false;
     slides.forEach(function (sl) { if (sl.dataset.key === key && sl.dataset.bar === 'top') barTop = true; });
     hero.classList.toggle('bar-top', barTop);
-    slides.forEach(function (sl) {
-      var on = sl.dataset.key === key;
-      sl.classList.toggle('on', on);
-      sl.setAttribute('aria-hidden', on ? 'false' : 'true');
-      if (on) sl.querySelectorAll('img[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; });
-    });
+    var cur = hero.querySelector('.slide.on');
+    var nxt = null;
+    slides.forEach(function (sl) { if (sl.dataset.key === key) nxt = sl; });
+    if (nxt && nxt !== cur) {
+      nxt.querySelectorAll('img[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; });
+      slides.forEach(function (sl) { if (sl !== cur && sl !== nxt) sl.classList.remove('out'); });
+      if (!cur || first) {
+        slides.forEach(function (sl) { sl.classList.add('now'); sl.classList.remove('on', 'out'); });
+        nxt.classList.add('on'); void nxt.offsetWidth;
+        slides.forEach(function (sl) { sl.classList.remove('now'); });
+      } else {
+        nxt.classList.add('now'); nxt.classList.remove('out', 'on'); void nxt.offsetWidth; nxt.classList.remove('now');
+        cur.classList.remove('on'); cur.classList.add('out');
+        nxt.classList.add('on');
+        setTimeout(function () { if (!cur.classList.contains('on')) { cur.classList.add('now'); cur.classList.remove('out'); void cur.offsetWidth; cur.classList.remove('now'); } }, 1000);
+      }
+      slides.forEach(function (sl) { sl.setAttribute('aria-hidden', sl === nxt ? 'false' : 'true'); });
+    }
+    first = false;
     if (client) {
       var c = D.caps[client]; capName.textContent = c.name; capDesc.textContent = c.desc; cap.href = c.href;
     } else if (web) {
@@ -276,7 +289,7 @@
   }
   function go(i) { idx = (i + D.reel.length) % D.reel.length; state.s = D.reel[idx][0]; state.c = D.reel[idx][1]; render(); }
   function stop() { if (timer) clearInterval(timer); timer = null; }
-  function start() { stop(); if (!reduce) timer = setInterval(function () { go(idx + 1); }, 3500); }
+  function start() { stop(); if (!reduce) timer = setInterval(function () { go(idx + 1); }, 3800); }
   function resumeLater() { if (resumeT) clearTimeout(resumeT); resumeT = setTimeout(function () { if (!openW) start(); }, 9000); }
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else if (!openW) start(); });
   render(); start();
