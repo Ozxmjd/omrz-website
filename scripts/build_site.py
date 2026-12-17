@@ -32,7 +32,7 @@ T = {
   "ft_legal_links": [("privacy.html", "Privacybeleid"), ("voorwaarden.html", "Algemene voorwaarden"),
                      ("verwerkersovereenkomst.html", "Verwerkersovereenkomst")],
   "ft_products_links": [("stamp", "Stempelkaart & cadeaubonnen"), ("agents", "AI-klantenservice"), ("custom", "Websites, merk & software")],
-  "kvk": "KvK 91325692 · Haarlemmerstraat 168A, Leiden",
+  "kvk": "KvK 91325692",
  },
  "en": {
   "nav": [("stamp", "Stamp card"), ("agents", "AI agents"), ("custom", "Custom work"), ("work", "Clients"), ("about", "About")],
@@ -44,7 +44,7 @@ T = {
   "ft_legal_links": [("privacy.html", "Privacy policy"), ("voorwaarden.html", "Terms and conditions"),
                      ("verwerkersovereenkomst.html", "Data processing agreement")],
   "ft_products_links": [("stamp", "Stamp card & gift cards"), ("agents", "AI customer service"), ("custom", "Websites, brand & software")],
-  "kvk": "Chamber of Commerce 91325692 · Haarlemmerstraat 168A, Leiden",
+  "kvk": "Chamber of Commerce 91325692",
  },
 }
 
@@ -503,32 +503,34 @@ def home(lang):
         lead = "OnePlume is een studio uit Leiden. We bouwen stempelkaarten, AI-klantenservice, websites, merkidentiteit en software waarmee ondernemers groeien."
         b1, b2, note = "Neem contact op", "Bekijk onze klanten", "Uit Leiden, voor heel Nederland."
         rows = [
-            ("stamp", "Stempelkaart", "Stempelkaart en cadeaubonnen in Apple en Google Wallet. Klanten sparen zonder app.", "Vanaf €34,99 p/m", wp("suki", lang, r)),
-            ("agents", "AI-agents", "Een AI-medewerker die opneemt, vragen beantwoordt en afspraken inplant. Dag en nacht.", "Nieuw", call_mock(lang, "Jouw zaak", r)),
-            ("custom", "Maatwerk", "Websites, webshops, merkidentiteit, dashboards en software. Op maat, met een offerte vooraf.", "Offerte", dash_mock(lang)),
+            ("stamp", "Stempelkaart", "Een digitale stempelkaart en cadeaubonnen in Apple en Google Wallet. Klanten sparen zonder app en komen vaker terug.", "Vanaf €34,99 p/m", wp("suki", lang, r)),
+            ("agents", "AI-agents", "Een AI-medewerker die telefoon, chat en WhatsApp beantwoordt en afspraken inplant. Dag en nacht.", "Nieuw", call_mock(lang, "Jouw zaak", r)),
+            ("custom", "Maatwerk", "Websites, webshops, merkidentiteit, dashboards en software. Ontworpen en gebouwd op maat, met een vaste prijs vooraf.", "Offerte", dash_mock(lang)),
         ]
-        rl_h = "Zo ziet het eruit aan de Singel."
-        rl_p = "Bij Casa di David in Amsterdam sparen klanten voor een gratis focaccia. De kaart staat in hun Wallet, met de gouden David-kop als stempel."
-        steps = [("Scan de QR-code", "Op de toonbank staat de code. Eén scan en de kaart staat in de Wallet."),
-                 ("Spaar bij elk bezoek", "Het personeel scant de pas en de stempel verschijnt direct op de telefoon."),
-                 ("Haal je beloning op", "Kaart vol? De klant krijgt een melding en komt terug.")]
-        kl_h, kl_p, kl_b = "Klanten", "Zaken met karakter, en een stempelkaart die daarbij past.", "Alle klanten"
+        rl_h = "Zo spaart Suki Matcha Club."
+        rl_p = ("Bij Suki Matcha Club staat de stempelkaart in de Wallet van elke vaste gast. Elke stempel is een matchaglas in hun eigen bonsaiboom. "
+                "Na zeven glazen is de matcha van het huis.")
+        steps = [("Scannen aan de toonbank", "Gasten scannen de QR-code bij de kassa. Binnen enkele seconden staat de kaart in Apple of Google Wallet."),
+                 ("Sparen bij elk bezoek", "Het team scant de pas. De stempel verschijnt direct op de telefoon van de gast."),
+                 ("Belonen en terugzien", "Is de kaart vol, dan krijgt de gast automatisch een melding. De beloning wordt met één scan verzilverd.")]
+        kl_h, kl_p, kl_b = "Klanten", "Zaken met karakter, met een stempelkaart die volledig in hun eigen stijl is ontworpen.", "Alle klanten"
         pr_h, pr_p, pr_b = "Heldere prijzen.", "De stempelkaart begint bij €34,99 per maand en is maandelijks opzegbaar. Jaarlijks betalen bespaart tot 17%. Maatwerk en AI-agents prijzen we per project.", "Bekijk de pakketten"
     else:
         h1 = "The tools behind good businesses."
         lead = "OnePlume is a studio from Leiden. We build loyalty cards, AI customer service, websites, brand identities and software that help businesses grow."
         b1, b2, note = "Get in touch", "See our clients", "From Leiden, for all of the Netherlands."
         rows = [
-            ("stamp", "Stamp card", "Stamp cards and gift cards in Apple and Google Wallet. Customers collect without an app.", "From €34.99 / month", wp("suki", lang, r)),
-            ("agents", "AI agents", "AI staff that pick up, answer questions and book appointments. Day and night.", "New", call_mock(lang, "Your business", r)),
-            ("custom", "Custom work", "Websites, online shops, brand identity, dashboards and software. Made to measure, quoted up front.", "Quote", dash_mock(lang)),
+            ("stamp", "Stamp card", "A digital stamp card and gift cards in Apple and Google Wallet. Customers collect without an app and come back more often.", "From €34.99 / month", wp("suki", lang, r)),
+            ("agents", "AI agents", "AI staff that answer your phone, chat and WhatsApp and book appointments. Day and night.", "New", call_mock(lang, "Your business", r)),
+            ("custom", "Custom work", "Websites, online shops, brand identity, dashboards and software. Designed and built to measure, with a fixed price up front.", "Quote", dash_mock(lang)),
         ]
-        rl_h = "This is what it looks like on the Singel."
-        rl_p = "At Casa di David in Amsterdam, customers collect towards a free focaccia. The card lives in their Wallet, with the golden David head as the stamp."
-        steps = [("Scan the QR code", "The code sits on the counter. One scan and the card is in the Wallet."),
-                 ("Collect on every visit", "Staff scan the pass and the stamp appears on the phone right away."),
-                 ("Claim the reward", "Card full? The customer gets a notification and comes back.")]
-        kl_h, kl_p, kl_b = "Clients", "Businesses with character, and a stamp card to match.", "All clients"
+        rl_h = "How Suki Matcha Club rewards regulars."
+        rl_p = ("At Suki Matcha Club, every regular carries the stamp card in their Wallet. Each stamp is a matcha glass in their own bonsai tree. "
+                "After seven glasses, the matcha is on the house.")
+        steps = [("Scan at the counter", "Guests scan the QR code at the till. Within seconds the card is in Apple or Google Wallet."),
+                 ("Collect on every visit", "The team scans the pass. The stamp appears on the guest's phone right away."),
+                 ("Reward and return", "When the card is full, the guest gets a notification automatically. The reward is redeemed with one scan.")]
+        kl_h, kl_p, kl_b = "Clients", "Businesses with character, each with a stamp card designed entirely in their own style.", "All clients"
         pr_h, pr_p, pr_b = "Clear pricing.", "The stamp card starts at €34.99 a month and you can cancel monthly. Paying yearly saves up to 17%. Custom work and AI agents are priced per project.", "See the plans"
 
     ix = "".join(
@@ -545,7 +547,7 @@ def home(lang):
 {band(lang, r)}
 <section id="tools" class="sec-tight"><div class="wrap"><div class="index">{ix}</div></div></section>
 <section id="showcase" class="sec"><div class="wrap real">
-  <div class="real-photo rv"><img src="{r}images/clients/casa-pass.jpg" alt="Casa di David stempelkaart" loading="lazy"></div>
+  <div class="real-photo"><img src="{r}images/clients/suki-cup.jpg" alt="Suki Matcha Club" loading="lazy"><div class="real-pass">{wp("suki", lang, r)}</div></div>
   <div><h2 class="h-l">{rl_h}</h2><p class="lead">{rl_p}</p><div class="steps-inline">{st}</div></div>
 </div></section>
 <section class="sec" style="padding-top:0"><div class="wrap">
@@ -747,15 +749,15 @@ def custom(lang):
     nl = lang == "nl"
     if nl:
         h1 = "Websites, software en merken op maat."
-        lead = "Alles wat jouw zaak online nodig heeft, onder één dak. We ontwerpen en bouwen het zelf, in onze eigen code, en blijven bereikbaar als het draait."
+        lead = "Alles wat je zaak online nodig heeft, onder één dak. We ontwerpen en bouwen alles zelf, zonder standaard templates, en blijven je vaste aanspreekpunt na de livegang."
         b1, b2 = "Vraag een offerte aan", "Bekijk wat we maken"
         what_h = "Wat we maken."
         items = [
-            ("web", "Websites", "Snelle, verzorgde websites in jouw huisstijl. Goed vindbaar in Google en makkelijk te bewerken.",
-             ["Ontwerp en bouw op maat", "Mobiel, snel en vindbaar", "Hosting en onderhoud geregeld"], "web-arland.jpg"),
-            ("shop", "Webshops", "Verkoop online met een webshop die past bij je merk, met betalen via iDEAL en kaart.",
+            ("web", "Websites", "Een professionele website die past bij je merk en nieuwe klanten oplevert. Wij regelen alles, van ontwerp tot livegang.",
+             ["Ontwerp op maat in jouw huisstijl", "Snel, mobielvriendelijk en vindbaar in Google", "Domein, hosting, beveiliging en onderhoud geregeld", "Teksten en foto's zelf aanpassen"], "web-arland.jpg"),
+            ("shop", "Webshops", "Een webshop die net zo verzorgd is als je winkel. Overzichtelijk voor je klanten en eenvoudig te beheren.",
              ["Producten, voorraad en bestellingen", "iDEAL, creditcard en Apple Pay", "Koppeling met je stempelkaart"], None),
-            ("brand", "Merkidentiteit", "Een logo, kleuren, letters en uitstraling die kloppen. Van je gevel tot je stempelkaart.",
+            ("brand", "Merkidentiteit", "Een herkenbaar merk met een logo, kleuren en typografie die overal kloppen, van je gevel tot je stempelkaart.",
              ["Logo en beeldmerk", "Kleuren en typografie", "Huisstijlgids voor alles"], None),
             ("dash", "Dashboards", "Al je cijfers op één scherm: omzet, klanten, planning of voorraad. Live en overzichtelijk.",
              ["Omzet en klanten in één blik", "Planning per team of medewerker", "Op telefoon en laptop"], "dash-helder.jpg"),
@@ -780,15 +782,15 @@ def custom(lang):
         title, desc = "Websites, software en merkidentiteit op maat · OnePlume", "Websites, webshops, merkidentiteit, dashboards en software op maat voor ondernemers. Vraag direct een offerte aan."
     else:
         h1 = "Websites, software and brands, made to measure."
-        lead = "Everything your business needs online, under one roof. We design and build it ourselves, in our own code, and stay reachable once it's live."
+        lead = "Everything your business needs online, under one roof. We design and build it all ourselves, without stock templates, and remain your point of contact after launch."
         b1, b2 = "Request a quote", "See what we make"
         what_h = "What we make."
         items = [
-            ("web", "Websites", "Fast, polished websites in your branding. Easy to find on Google and easy to edit.",
-             ["Custom design and build", "Mobile, fast and findable", "Hosting and maintenance sorted"], "web-arland.jpg"),
-            ("shop", "Online shops", "Sell online with a shop that fits your brand, with iDEAL and card payments.",
+            ("web", "Websites", "A professional website that fits your brand and brings in new customers. We handle everything, from design to launch.",
+             ["Custom design in your branding", "Fast, mobile-friendly and findable on Google", "Domain, hosting, security and maintenance sorted", "Edit texts and photos yourself"], "web-arland.jpg"),
+            ("shop", "Online shops", "An online shop as polished as your store. Clear for your customers and easy to manage.",
              ["Products, stock and orders", "iDEAL, credit card and Apple Pay", "Linked to your stamp card"], None),
-            ("brand", "Brand identity", "A logo, colours, type and look that fit. From your shopfront to your stamp card.",
+            ("brand", "Brand identity", "A recognisable brand with a logo, colours and typography that fit everywhere, from your shopfront to your stamp card.",
              ["Logo and mark", "Colours and typography", "Brand guide for everything"], None),
             ("dash", "Dashboards", "All your numbers on one screen: revenue, customers, schedules or stock. Live and clear.",
              ["Revenue and customers at a glance", "Schedules per team or employee", "On phone and laptop"], "dash-helder.jpg"),
