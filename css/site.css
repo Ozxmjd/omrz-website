@@ -829,3 +829,49 @@ body { font-size: 17px; }
   .pass3 .p3-casa { transform: translate(-90%, -46%) rotate(-7deg); }
   .pass3 .p3-exc { transform: translate(-10%, -46%) rotate(7deg); }
 }
+
+/* ===== Hero: één vaste collage, balk erboven, tegel springt naar voren ===== */
+.hero3 { position: relative; padding: 14px 0 0; background: #fff; }
+.bar3 { position: relative; z-index: 6; margin: 0 auto 12px; width: min(760px, calc(100% - 32px)); height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: #ececea; border-radius: 4px; font: 400 clamp(17px, 1.45vw, 21px)/1.3 var(--body); color: var(--ink); white-space: nowrap; }
+.bar3 .fl1, .bar3 .fl2 { display: flex; align-items: center; gap: .4em; }
+.bar3 .word { font-weight: 400; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+.bar3 .word:hover .word-t { text-decoration: underline; text-underline-offset: 3px; }
+.bar3 .caret { width: 13px; height: 13px; transition: transform .2s; }
+.collage { display: grid; gap: 6px; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(2, 1fr); height: clamp(460px, calc(100svh - 200px), 700px);
+  grid-template-areas: "suki arland arland casa exc" "call vdberg vdberg portal dash"; }
+.tl { position: relative; display: block; overflow: hidden; background: #e9e8e3; color: #fff; text-decoration: none; transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .35s, box-shadow .45s, filter .35s; will-change: transform; }
+.tl > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tl-arland > img, .tl-vdberg > img, .tl-portal > img, .tl-dash > img { object-position: center top; }
+.tl-dash > img { object-position: left top; }
+.tl-suki { grid-area: suki; } .tl-arland { grid-area: arland; } .tl-casa { grid-area: casa; } .tl-exc { grid-area: exc; }
+.tl-call { grid-area: call; background: var(--ink); } .tl-vdberg { grid-area: vdberg; } .tl-portal { grid-area: portal; } .tl-dash { grid-area: dash; }
+.tl-mock { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; }
+.tl-mock .call { transform: scale(.78); }
+.tl-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 16px 14px; display: grid; gap: 3px; background: linear-gradient(transparent, rgba(0, 0, 0, .78)); opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .35s; pointer-events: none; }
+.tl-cap b { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.tl-cap span { font-size: 13px; line-height: 1.4; color: rgba(255, 255, 255, .88); }
+.hero3.has-focus .tl:not(.focus) { opacity: .42; filter: saturate(.6); }
+.tl.focus { z-index: 5; transform: scale(1.3); box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .55); }
+.tl.focus .tl-cap { opacity: 1; transform: none; }
+.tl:focus-visible { outline: 2px solid var(--neon); outline-offset: -2px; }
+@media (max-width: 1080px) {
+  .collage { height: auto; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, clamp(170px, 24vw, 240px));
+    grid-template-areas: "suki arland arland casa" "exc vdberg vdberg call" "portal portal dash dash"; }
+  .tl.focus { transform: scale(1.22); }
+}
+@media (max-width: 600px) {
+  .hero3 { padding-top: 10px; }
+  .bar3 { height: 64px; font-size: 15px; width: calc(100% - 28px); margin-bottom: 10px; }
+  .collage { gap: 4px; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, 150px);
+    grid-template-areas: "suki casa" "arland arland" "exc call" "vdberg vdberg" "portal dash"; }
+  .tl.focus { transform: scale(1.16); }
+  .tl-cap { padding: 30px 12px 10px; } .tl-cap b { font-size: 14px; } .tl-cap span { font-size: 12px; }
+  .tl-mock .call { transform: scale(.55); }
+}
+@media (prefers-reduced-motion: reduce) { .tl, .tl-cap { transition: opacity .2s; } .tl.focus { transform: none; } }
+.hero3 { overflow-x: clip; }
+.hero3.has-focus .tl:not(.focus) { opacity: 1; filter: brightness(.42) saturate(.7); }
+.tl-cap { background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.62) 38%, rgba(0,0,0,.86)); padding-top: 56px; }
+.tl-mock { padding: 0; overflow: hidden; }
+.tl-mock .call { width: 300px; max-width: none; flex: none; transform-origin: center center; }
+.tl-mock .call { position: absolute; left: 50%; top: 50%; }

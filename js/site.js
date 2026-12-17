@@ -134,7 +134,7 @@
   io.observe(deck);
 })();
 
-// Hero (Pentagram style): full-width slides with a small "Wij maken [x] voor [y]" bar.
+// Hero (Pentagram style): one collage with a small "Wij maken [x] voor [y]" bar that focuses a tile.
 // Clicking a word blurs the whole page and shows a panel of choices (audience list has a search box).
 (function () {
   'use strict';
@@ -143,11 +143,10 @@
   if (!hero || !dataEl) return;
   var D = JSON.parse(dataEl.textContent);
   var lang = document.documentElement.lang || 'nl';
-  var slides = hero.querySelectorAll('.slide');
-  var cap = document.getElementById('cap'), capName = document.getElementById('capName'), capDesc = document.getElementById('capDesc');
+  var tiles = Array.prototype.slice.call(hero.querySelectorAll('.tl'));
   var words = { s: hero.querySelector('.word[data-pick="s"]'), c: hero.querySelector('.word[data-pick="c"]') };
-  var state = { s: D.reel[0][0], c: D.reel[0][1] };
-  var idx = 0, timer = null, resumeT = null, openW = null, lastFocus = null, first = true;
+  var state = { s: 'all', c: 'any' };
+  var openW = null, lastFocus = null, picked = null, hoverT = null;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var caret = '<svg class="caret" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -155,8 +154,9 @@
   function cap1(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
   function label(w, v) { return w === 's' ? D.serv[v] : (v === 'other' ? D.other : D.sect[v]); }
   function audFor(s) {
-    return (D.aud[s] || []).filter(function (k, i, a) { return a.indexOf(k) === i; })
-      .sort(function (a, b) { return D.sect[a].localeCompare(D.sect[b], lang); });
+    var all = s === 'all' ? Object.keys(D.sect).filter(function (k) { return k !== 'any'; }) : (D.aud[s] || []);
+    return ['any'].concat(all.filter(function (k, i, a) { return k !== 'any' && a.indexOf(k) === i && D.sect[k]; })
+      .sort(function (a, b) { return D.sect[a].localeCompare(D.sect[b], lang); }));
   }
 
   // ---- overlay
@@ -198,7 +198,7 @@
   }
   function open(w) {
     if (!openW) lastFocus = document.activeElement;
-    openW = w; stop(); if (resumeT) clearTimeout(resumeT);
+    openW = w;
     search.value = ''; search.hidden = (w === 's');
     fillChips(''); fillSentence();
     ov.hidden = false; document.documentElement.classList.add('pk-open');
@@ -214,11 +214,10 @@
     ['s', 'c'].forEach(function (x) { words[x].setAttribute('aria-expanded', 'false'); });
     setTimeout(function () { if (!openW) ov.hidden = true; }, 250);
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
-    resumeLater();
   }
   function choose(v) {
     state[openW] = v;
-    if (openW === 's' && state.c !== 'other' && audFor(v).indexOf(state.c) === -1) state.c = audFor(v)[0];
+    if (openW === 's' && state.c !== 'other' && audFor(v).indexOf(state.c) === -1) state.c = 'any';
     render(); close();
   }
   chips.addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (b) choose(b.dataset.v); });
@@ -242,7 +241,7 @@
   words.s.addEventListener('click', function () { open('s'); });
   words.c.addEventListener('click', function () { open('c'); });
 
-  // ---- slides
+  // ---- letters flip when a word changes
   function letters(t, text, cls) {
     t.innerHTML = '';
     Array.prototype.forEach.call(text, function (c, i) {
@@ -261,54 +260,56 @@
     if (reduce) { t.textContent = lab; t.setAttribute('aria-label', lab); return; }
     var old = t.getAttribute('aria-label') || t.textContent;
     letters(t, old, 'out');
-    var outTime = 280 + Math.min(old.length, 24) * 22;
     clearTimeout(t._tm);
-    t._tm = setTimeout(function () { letters(t, lab, 'in'); }, outTime);
+    t._tm = setTimeout(function () { letters(t, lab, 'in'); }, 280 + Math.min(old.length, 24) * 22);
+  }
+
+  // ---- collage: one tile pops out at a time
+  var touchMQ = window.matchMedia('(hover: none)').matches, lastPtr = '';
+  function isTouch() { return touchMQ || lastPtr === 'touch' || lastPtr === 'pen'; }
+  document.addEventListener('pointerdown', function (e) { lastPtr = e.pointerType; }, true);
+  document.addEventListener('touchstart', function () { lastPtr = 'touch'; }, { capture: true, passive: true });
+  function origin(t) {
+    var c = hero.querySelector('.collage').getBoundingClientRect(), r = t.getBoundingClientRect();
+    var L = (r.left - c.left) < 4, R = (c.right - r.right) < 4;
+    var x = L && R ? 'center' : L ? 'left' : R ? 'right' : 'center';
+    var y = (r.top - c.top) < 4 ? 'top' : (c.bottom - r.bottom) < 4 ? 'bottom' : 'center';
+    t.style.transformOrigin = x + ' ' + y;
+  }
+  function focusTile(t) {
+    tiles.forEach(function (x) { x.classList.toggle('focus', x === t); });
+    hero.classList.toggle('has-focus', !!t);
+    if (t) origin(t);
+  }
+  function match() {
+    if (state.s === 'all') return null;
+    var has = function (t, k, v) { return (' ' + t.dataset[k] + ' ').indexOf(' ' + v + ' ') > -1; };
+    return tiles.filter(function (t) { return has(t, 's', state.s) && has(t, 'c', state.c); })[0] ||
+           tiles.filter(function (t) { return has(t, 'def', state.s); })[0] || null;
   }
   function render() {
     setWord('s', state.s); setWord('c', state.c);
-    var client = (D.clientServ.indexOf(state.s) > -1) ? D.client[state.c] : null;
-    var web = (state.s === 'web' && D.web[state.c]) ? D.web[state.c] : (!client && D.svcShot[state.s] ? D.svcShot[state.s] : null);
-    var key = client || (web && web.key) || ('g-' + (D.mock[state.s] || 'site'));
-    var barTop = false;
-    slides.forEach(function (sl) { if (sl.dataset.key === key && sl.dataset.bar === 'top') barTop = true; });
-    hero.classList.toggle('bar-top', barTop);
-    var cur = hero.querySelector('.slide.on');
-    var nxt = null;
-    slides.forEach(function (sl) { if (sl.dataset.key === key) nxt = sl; });
-    if (nxt && nxt !== cur) {
-      nxt.querySelectorAll('img[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; });
-      slides.forEach(function (sl) { if (sl !== cur && sl !== nxt) sl.classList.remove('out'); });
-      if (!cur || first) {
-        slides.forEach(function (sl) { sl.classList.add('now'); sl.classList.remove('on', 'out'); });
-        nxt.classList.add('on'); void nxt.offsetWidth;
-        slides.forEach(function (sl) { sl.classList.remove('now'); });
-      } else {
-        nxt.classList.add('now'); nxt.classList.remove('out', 'on'); void nxt.offsetWidth; nxt.classList.remove('now');
-        cur.classList.remove('on'); cur.classList.add('out');
-        nxt.classList.add('on');
-        setTimeout(function () { if (!cur.classList.contains('on')) { cur.classList.add('now'); cur.classList.remove('out'); void cur.offsetWidth; cur.classList.remove('now'); } }, 1000);
-      }
-      slides.forEach(function (sl) { sl.setAttribute('aria-hidden', sl === nxt ? 'false' : 'true'); });
-    }
-    first = false;
-    if (client) {
-      var c = D.caps[client]; capName.textContent = c.name; capDesc.textContent = c.desc; cap.href = c.href;
-    } else if (web) {
-      capName.textContent = web.name; capDesc.textContent = web.desc; cap.href = D.svcShot[state.s] === web ? D.contact : D.contact;
-    } else {
-      capName.textContent = D.made;
-      capDesc.textContent = state.c === 'other' ? D.odesc : D.gdesc.replace('{s}', cap1(D.serv[state.s])).replace('{c}', D.sect[state.c]);
-      cap.href = D.contact;
-    }
+    picked = match(); focusTile(picked);
   }
-  function go(i) { idx = (i + D.reel.length) % D.reel.length; state.s = D.reel[idx][0]; state.c = D.reel[idx][1]; render(); }
-  function stop() { if (timer) clearInterval(timer); timer = null; }
-  function start() { stop(); if (!reduce) timer = setInterval(function () { go(idx + 1); }, 3800); }
-  function resumeLater() { if (resumeT) clearTimeout(resumeT); resumeT = setTimeout(function () { if (!openW) start(); }, 9000); }
-  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else if (!openW) start(); });
-  (function () { var c = []; D.reel.forEach(function (r, i) { if (r[0] !== 'web') c.push(i); }); var k = c[Math.floor(Math.random() * c.length)] || 0; idx = k; state.s = D.reel[k][0]; state.c = D.reel[k][1]; })();
-  render(); start();
+  tiles.forEach(function (t) {
+    t.addEventListener('mouseenter', function () { if (isTouch()) return; clearTimeout(hoverT); focusTile(t); });
+    t.addEventListener('mouseleave', function () { if (isTouch()) return; hoverT = setTimeout(function () { focusTile(picked); }, 60); });
+    t.addEventListener('focus', function () { if (!isTouch()) focusTile(t); });
+    t.addEventListener('click', function (e) {
+      if (isTouch() && !t.classList.contains('focus')) { e.preventDefault(); focusTile(t); }
+    });
+  });
+  document.addEventListener('click', function (e) { if (isTouch() && !e.target.closest('.tl') && !e.target.closest('.picker') && !e.target.closest('.word')) focusTile(picked); });
+  function fitMocks() {
+    hero.querySelectorAll('.tl-mock').forEach(function (m) {
+      var c = m.firstElementChild; if (!c) return;
+      c.style.transform = 'translate(-50%, -50%)';
+      var k = Math.min(m.clientWidth * .86 / c.offsetWidth, m.clientHeight * .9 / c.offsetHeight, 1);
+      c.style.transform = 'translate(-50%, -50%) scale(' + k.toFixed(3) + ')';
+    });
+  }
+  fitMocks(); window.addEventListener('resize', fitMocks);
+  render();
 })();
 
 // Maatwerk: quote form opens the mail app with everything filled in; service cards preselect a chip.

@@ -320,34 +320,39 @@ def showreel(lang, r):
             "none": "Niets gevonden. Kies Anders." if lang == "nl" else "Nothing found. Choose Other.",
             "odesc": "Staat jouw branche er niet bij? Vertel ons wat je zoekt." if lang == "nl" else "Your industry not listed? Tell us what you need.",
             "made": made, "gdesc": gdesc, "contact": href(lang, "contact")}
-    s0, c0 = REEL[0]
-    lead_in, mid = ("Wij maken", "voor") if lang == "nl" else ("We make", "for")
-    opts_s = "".join(f'<li role="option" tabindex="-1" data-v="{k}" aria-selected="{"true" if k == s0 else "false"}">{escape(serv[k])}</li>' for k, *_ in SERVICES)
-    opts_c = ""  # filled by js/site.js per service
-    lab_s, lab_c = ("Kies wat we maken", "Kies voor wie") if lang == "nl" else ("Choose what we make", "Choose who for")
+    # one fixed collage; the filter bar focuses a tile, hover (or a tap on phones) pops it out
+    serv = {"all": "alles" if lang == "nl" else "everything", **serv}
+    data["serv"] = serv
+    data["sect"] = {"any": "elke zaak" if lang == "nl" else "every business", **sect}
+    nl = lang == "nl"
+    T = [  # key, image, services, sectors, default-for-services, link, name, desc
+     ("suki", "suki-cup.jpg", "loyalty gift", "cafes matcha", "loyalty gift", href(lang, "work", "#suki"), "Suki Matcha Club",
+      SLIDES["suki"]["desc"][lang]),
+     ("arland", "web-arland.jpg", "web shop", "bouw", "web shop", href(lang, "custom"), "Arland Group", WEB_WORK["bouw"]["desc"][lang]),
+     ("casa", "casa-pass.jpg", "loyalty gift", "delis", "", href(lang, "work", "#casa"), "Casa di David", SLIDES["casa"]["desc"][lang]),
+     ("exc", "exc-teapot.jpg", "loyalty gift", "thee", "", href(lang, "work", "#exc"), "EXCLUSIVITHEE", SLIDES["exc"]["desc"][lang]),
+     ("call", None, "ai voice", "", "ai voice", href(lang, "agents"), "AI-medewerker" if nl else "AI staff",
+      "Neemt de telefoon op, beantwoordt vragen en plant afspraken in. Dag en nacht." if nl else "Answers the phone, handles questions and books appointments. Day and night."),
+     ("vdberg", "web-vdberg.jpg", "web shop", "advocaten", "", href(lang, "custom"), "Van der Berg Advocaten", WEB_WORK["advocaten"]["desc"][lang]),
+     ("portal", "software-portal.jpg", "software", "", "software", href(lang, "custom"), SERVICE_SHOT["software"]["name"][lang], SERVICE_SHOT["software"]["desc"][lang]),
+     ("dash", "dash-helder.jpg", "dash auto", "", "dash auto", href(lang, "custom"), SERVICE_SHOT["dash"]["name"][lang], SERVICE_SHOT["dash"]["desc"][lang]),
+    ]
+    tiles = ""
+    for k, img, sv, sc, df, lk, nm, ds in T:
+        inner = (f'<img src="{r}images/clients/{img}" alt="" decoding="async">' if img else
+                 f'<div class="tl-mock">{call_mock(lang, "Jouw zaak" if nl else "Your business", r)}</div>')
+        tiles += (f'<a class="tl tl-{k}" href="{lk}" data-s="{sv}" data-c="{sc}" data-def="{df}" aria-label="{escape(nm)}">{inner}'
+                  f'<span class="tl-cap"><b>{escape(nm)}</b><span>{escape(ds)}</span></span></a>')
+    lead_in, mid = ("Wij maken", "voor") if nl else ("We make", "for")
     caret = '<svg class="caret" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    slides = ""
-    for i, k in enumerate(["suki", "casa", "exc"]):
-        panes = "".join(pane_html(p, r, lang) for p in SLIDES[k]["panes"])
-        slides += f'<div class="slide{" on" if i == 0 else ""}" data-key="{k}"><div class="panes">{panes}</div></div>'
-    slides += "".join(gen_slide(k, lang, r) for k in GEN)
-    seen = set()
-    for v in list(WEB_WORK.values()) + list(SERVICE_SHOT.values()):
-        if v["key"] in seen:
-            continue
-        seen.add(v["key"])
-        nm = v["name"] if isinstance(v["name"], str) else v["name"][lang]
-        slides += (f'<div class="slide shot" data-key="{v["key"]}" data-bar="top"><img class="shot-bg" src="{r}images/clients/{v["img"]}" alt="" loading="lazy">'
-                   f'<img class="shot-img" src="{r}images/clients/{v["img"]}" alt="{escape(nm)}" loading="lazy"></div>')
-    h1 = "OnePlume: stempelkaarten, AI-klantenservice, websites, merkidentiteit en software" if lang == "nl" else "OnePlume: loyalty cards, AI customer service, websites, brand identity and software"
-    return f'''<section class="hero2" id="reel" aria-roledescription="carousel">
+    h1 = "OnePlume: stempelkaarten, AI-klantenservice, websites, merkidentiteit en software" if nl else "OnePlume: loyalty cards, AI customer service, websites, brand identity and software"
+    return f'''<section class="hero3" id="reel">
   <h1 class="sr-only">{h1}</h1>
-  <div class="slides">{slides}</div>
-  <div class="filter"><span class="fl1"><span>{lead_in}</span>
-    <span class="pick"><button type="button" class="word" aria-haspopup="dialog" aria-expanded="false" aria-label="{lab_s}" data-pick="s"><span class="word-t">{escape(serv[s0])}</span>{caret}</button></span></span>
+  <div class="bar3"><span class="fl1"><span>{lead_in}</span>
+    <button type="button" class="word" aria-haspopup="dialog" aria-expanded="false" aria-label="{lab_s}" data-pick="s"><span class="word-t">{escape(serv["all"])}</span>{caret}</button></span>
     <span class="fl2"><span>{mid}</span>
-    <span class="pick"><button type="button" class="word" aria-haspopup="dialog" aria-expanded="false" aria-label="{lab_c}" data-pick="c"><span class="word-t">{escape(sect[c0])}</span>{caret}</button></span></span></div>
-  <a class="cap" id="cap" href="{caps["suki"]["href"]}"><b id="capName">Suki Matcha Club</b><span id="capDesc">{escape(caps["suki"]["desc"])}</span></a>
+    <button type="button" class="word" aria-haspopup="dialog" aria-expanded="false" aria-label="{lab_c}" data-pick="c"><span class="word-t">{escape(data["sect"]["any"])}</span>{caret}</button></span></div>
+  <div class="collage">{tiles}</div>
   <script type="application/json" id="reelData">{json.dumps(data, ensure_ascii=False)}</script>
 </section>'''
 
