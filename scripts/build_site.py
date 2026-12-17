@@ -321,7 +321,7 @@ SERVICE_SHOT["software"] = dict(key="s-portal", img="software-portal.jpg", name=
               desc={"nl": "Voorbeeld: klantportaal en app voor een fysiotherapiepraktijk, met afspraken, facturen en documenten.",
                     "en": "Example: client portal and app for a physiotherapy practice, with appointments, invoices and documents."})
 SERVICE_SHOT["auto"] = SERVICE_SHOT["dash"]
-REEL = [("loyalty", "cafes"), ("loyalty", "delis"), ("loyalty", "thee"), ("brand", "beauty"), ("software", "schoonmaak"), ("web", "bouw"), ("web", "advocaten")]
+REEL = [("loyalty", "cafes"), ("loyalty", "delis"), ("loyalty", "thee"), ("ai", "kapsalons"), ("dash", "schoonmaak"), ("web", "bouw"), ("web", "advocaten")]
 
 
 def showreel(lang, r):
@@ -354,8 +354,6 @@ def showreel(lang, r):
     nl = lang == "nl"
     T = [  # key, image, services, sectors, default-for-services, link, name, desc
      ("sukicup", "suki-cup.jpg", "loyalty gift", "cafes matcha", "", href(lang, "work", "#suki"), "Suki Matcha Club", SLIDES["suki"]["desc"][lang]),
-     ("sukifield", "suki-field.jpg", "", "", "", href(lang, "work", "#suki"), "Suki Matcha Club",
-      "Matcha met een eigen verhaal, van het theeveld tot de stempelkaart." if nl else "Matcha with its own story, from the tea field to the stamp card."),
      ("casapass", "casa-pass.jpg", "loyalty gift", "delis", "", href(lang, "work", "#casa"), "Casa di David", SLIDES["casa"]["desc"][lang]),
      ("exctea", "exc-teapot.jpg", "loyalty gift", "thee", "", href(lang, "work", "#exc"), "EXCLUSIVITHEE", SLIDES["exc"]["desc"][lang]),
      ("arland", "web-arland.jpg", "web shop", "bouw", "web shop", href(lang, "custom"), "Arland Group", WEB_WORK["bouw"]["desc"][lang]),
@@ -364,36 +362,37 @@ def showreel(lang, r):
      ("pass", "WALLET", "loyalty gift", "", "loyalty gift", href(lang, "stamp"), "Stempelkaart" if nl else "Stamp card",
       "Een digitale stempelkaart in Apple en Google Wallet, in de eigen stijl van elke zaak. Vanaf €34,99 per maand." if nl else
       "A digital stamp card in Apple and Google Wallet, in each business's own style. From €34.99 a month."),
-     ("sukibar", "suki-bar.jpg", "", "", "", href(lang, "work", "#suki"), "Suki Matcha Club",
-      "De matchabar, waar vaste gasten bij elk bezoek een stempel sparen." if nl else "The bar where regulars collect their stamps."),
      ("vdberg", "web-vdberg.jpg", "web shop", "advocaten", "", href(lang, "custom"), "Van der Berg Advocaten", WEB_WORK["advocaten"]["desc"][lang]),
-     ("casafoc", "casa-focaccia.jpg", "", "", "", href(lang, "work", "#casa"), "Casa di David",
-      "Tien stempels, één gratis focaccia." if nl else "Ten stamps, one free focaccia."),
-     ("excscoop", "exc-scoop.jpg", "", "", "", href(lang, "work", "#exc"), "EXCLUSIVITHEE",
-      "Een rustige, chique kaart in salie en wit." if nl else "A calm, elegant card in sage and white."),
      ("dash", "dash-helder.jpg", "dash auto software", "", "dash auto software", href(lang, "custom"), SERVICE_SHOT["dash"]["name"][lang], SERVICE_SHOT["dash"]["desc"][lang]),
     ]
-    tiles = ""
+    gen_name = "Op maat" if nl else "Made to measure"
+    slides = ""
     for k, img, sv, sc, df, lk, nm, ds in T:
         if img == "WALLET":
             stack = "".join(f'<div class="ws ws{i}">{wp(c, lang, r)}</div>' for i, c in enumerate(("exc", "casa", "suki")))
             inner = f'<div class="tl-mock"><div class="wstack">{stack}</div></div>'
+        elif img and img.startswith("web-") or img == "dash-helder.jpg":
+            inner = f'<div class="sl-web"><img src="{r}images/clients/{img}" alt="" decoding="async"></div>'
         elif img:
             inner = f'<img src="{r}images/clients/{img}" alt="" decoding="async">'
         else:
             inner = f'<div class="tl-mock">{call_mock(lang, "Jouw zaak" if nl else "Your business", r)}</div>'
-        tiles += (f'<a class="tl tl-{k}" href="{lk}" data-s="{sv}" data-c="{sc}" data-def="{df}" aria-label="{escape(nm)}">{inner}'
-                  f'<span class="tl-cap"><b>{escape(nm)}</b><span>{escape(ds)}</span></span></a>')
+        slides += (f'<a class="sl3 sl3-{k}" href="{lk}" data-s="{sv}" data-c="{sc}" data-def="{df}" data-name="{escape(nm)}" data-desc="{escape(ds)}" tabindex="-1">{inner}</a>')
+    slides += (f'<a class="sl3 sl3-gen" href="{href(lang, "contact")}" data-s="" data-c="" data-def="" data-name="{gen_name}" data-desc="" tabindex="-1">'
+               f'<span class="gen3"><b class="gen3-s"></b><span>{"Nog geen project om te laten zien. Wel iets voor jouw zaak? Vertel ons wat je zoekt." if nl else "No project to show yet. Something for your business? Tell us what you need."}</span></span></a>')
+    data["genDesc"] = gdesc
+    s0, c0 = REEL[0]
     lead_in, mid = ("Wij maken", "voor") if nl else ("We make", "for")
     caret = '<svg class="caret" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     h1 = "OnePlume: stempelkaarten, AI-klantenservice, websites, merkidentiteit en software" if nl else "OnePlume: loyalty cards, AI customer service, websites, brand identity and software"
-    return f'''<section class="hero3" id="reel">
+    return f'''<section class="hero4" id="reel" aria-roledescription="carousel">
   <h1 class="sr-only">{h1}</h1>
   <div class="bar3"><span class="fl1"><span>{lead_in}</span>
-    <button type="button" class="word" aria-haspopup="dialog" aria-expanded="false" aria-label="{lab_s}" data-pick="s"><span class="word-t">{escape(serv["all"])}</span>{caret}</button></span>
+    <button type="button" class="word" aria-haspopup="dialog" aria-expanded="false" aria-label="{lab_s}" data-pick="s"><span class="word-t">{escape(serv[s0])}</span>{caret}</button></span>
     <span class="fl2"><span>{mid}</span>
-    <button type="button" class="word" aria-haspopup="dialog" aria-expanded="false" aria-label="{lab_c}" data-pick="c"><span class="word-t">{escape(data["sect"]["any"])}</span>{caret}</button></span></div>
-  <div class="collage">{tiles}</div>
+    <button type="button" class="word" aria-haspopup="dialog" aria-expanded="false" aria-label="{lab_c}" data-pick="c"><span class="word-t">{escape(data["sect"][c0])}</span>{caret}</button></span></div>
+  <div class="frame3">{slides}</div>
+  <a class="cap3" id="cap" href="#"><b id="capName"></b><span id="capDesc"></span></a>
   <script type="application/json" id="reelData">{json.dumps(data, ensure_ascii=False)}</script>
 </section>'''
 

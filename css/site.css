@@ -959,3 +959,31 @@ body { font-size: 17px; }
   .stage.open .sf-r { transform: translate(22%, -46%) rotate(8deg); }
 }
 .st-label { -webkit-mask-image: linear-gradient(transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(transparent, #000 15%, #000 85%, transparent); }
+
+/* ===== Hero v4: één foto in het midden (circa 1/3 van het scherm), slides van rechts naar links ===== */
+.hero4 { position: relative; padding: 16px 16px clamp(28px, 4vw, 48px); background: #fff; overflow-x: clip; }
+.hero4 .bar3 { width: min(560px, 100%); margin-bottom: 14px; }
+.frame3 { --fw: min(calc(100vw - 32px), calc((100svh - 330px) * .8), 470px); position: relative; width: var(--fw); aspect-ratio: 4 / 5; margin: 0 auto; overflow: hidden; background: #ecebe6; }
+@media (max-width: 600px) { .frame3 { --fw: calc(100vw - 32px); aspect-ratio: 1 / 1; } }
+.sl3 { position: absolute; inset: 0; display: block; transform: translateX(100%); transition: transform .9s cubic-bezier(.65, 0, .25, 1); background: #ecebe6; }
+.sl3.on { transform: none; z-index: 2; }
+.sl3.out { transform: translateX(-100%); z-index: 1; }
+.sl3.now { transition: none; }
+.sl3 > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sl3-call, .sl3-pass { background: #161816; }
+.sl3 .tl-mock { position: absolute; inset: 0; overflow: hidden; }
+.sl3 .tl-mock .call, .sl3 .tl-mock .wstack { position: absolute; left: 50%; top: 50%; }
+.sl3 .tl-mock .call { width: 300px; max-width: none; }
+.sl-web { position: absolute; inset: 0; display: grid; place-items: center; padding: 8%; background: #e7e5df; }
+.sl-web img { width: 100%; height: auto; border-radius: 4px; box-shadow: 0 1px 0 rgba(0,0,0,.05), 0 26px 50px -26px rgba(0,0,0,.5); }
+.gen3 { position: absolute; inset: 0; display: grid; align-content: center; gap: 14px; padding: 12%; background: var(--ink); color: #fff; }
+.gen3-s { font: 600 clamp(24px, 2.4vw, 32px)/1.15 var(--display, inherit); letter-spacing: -.02em; }
+.gen3-s::first-letter { text-transform: uppercase; }
+.gen3 > span { color: rgba(255,255,255,.72); font-size: 15px; line-height: 1.5; }
+.cap3 { display: grid; gap: 3px; width: var(--fw, 470px); max-width: calc(100vw - 32px); margin: 14px auto 0; min-height: 64px; color: var(--ink); text-decoration: none; }
+.hero4 .cap3 { width: min(calc(100vw - 32px), calc((100svh - 330px) * .8), 470px); }
+@media (max-width: 600px) { .hero4 .cap3 { width: calc(100vw - 32px); } }
+.cap3 b { font-size: 15px; font-weight: 600; }
+.cap3 span { font-size: 14px; line-height: 1.45; color: var(--muted, #666); }
+.cap3:hover b { text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .sl3 { transition: none; } }

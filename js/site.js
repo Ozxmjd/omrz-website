@@ -143,10 +143,11 @@
   if (!hero || !dataEl) return;
   var D = JSON.parse(dataEl.textContent);
   var lang = document.documentElement.lang || 'nl';
-  var tiles = Array.prototype.slice.call(hero.querySelectorAll('.tl'));
+  var tiles = Array.prototype.slice.call(hero.querySelectorAll('.sl3'));
+  var cap = document.getElementById('cap'), capName = document.getElementById('capName'), capDesc = document.getElementById('capDesc');
   var words = { s: hero.querySelector('.word[data-pick="s"]'), c: hero.querySelector('.word[data-pick="c"]') };
-  var state = { s: 'all', c: 'any' };
-  var openW = null, lastFocus = null, picked = null, hoverT = null;
+  var state = { s: D.reel[0][0], c: D.reel[0][1] };
+  var openW = null, lastFocus = null, idx = 0, timer = null, resumeT = null, cur = null;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var caret = '<svg class="caret" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -198,7 +199,7 @@
   }
   function open(w) {
     if (!openW) lastFocus = document.activeElement;
-    openW = w;
+    openW = w; stop(); if (resumeT) clearTimeout(resumeT);
     search.value = ''; search.hidden = (w === 's');
     fillChips(''); fillSentence();
     ov.hidden = false; document.documentElement.classList.add('pk-open');
@@ -214,6 +215,7 @@
     ['s', 'c'].forEach(function (x) { words[x].setAttribute('aria-expanded', 'false'); });
     setTimeout(function () { if (!openW) ov.hidden = true; }, 250);
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    resumeLater();
   }
   function choose(v) {
     state[openW] = v;
@@ -264,53 +266,50 @@
     t._tm = setTimeout(function () { letters(t, lab, 'in'); }, 280 + Math.min(old.length, 24) * 22);
   }
 
-  // ---- collage: one tile pops out at a time
-  var touchMQ = window.matchMedia('(hover: none)').matches, lastPtr = '';
-  function isTouch() { return touchMQ || lastPtr === 'touch' || lastPtr === 'pen'; }
-  document.addEventListener('pointerdown', function (e) { lastPtr = e.pointerType; }, true);
-  document.addEventListener('touchstart', function () { lastPtr = 'touch'; }, { capture: true, passive: true });
-  function origin(t) {
-    var c = hero.querySelector('.collage').getBoundingClientRect(), r = t.getBoundingClientRect();
-    var L = (r.left - c.left) < 4, R = (c.right - r.right) < 4;
-    var x = L && R ? 'center' : L ? 'left' : R ? 'right' : 'center';
-    var y = (r.top - c.top) < 4 ? 'top' : (c.bottom - r.bottom) < 4 ? 'bottom' : 'center';
-    t.style.transformOrigin = x + ' ' + y;
-  }
-  function focusTile(t) {
-    tiles.forEach(function (x) { x.classList.toggle('focus', x === t); });
-    hero.classList.toggle('has-focus', !!t);
-    if (t) origin(t);
-  }
+  // ---- one photo in the middle; slides right to left
+  function has(t, k, v) { return (' ' + t.dataset[k] + ' ').indexOf(' ' + v + ' ') > -1; }
   function match() {
     if (state.s === 'all') return null;
-    var has = function (t, k, v) { return (' ' + t.dataset[k] + ' ').indexOf(' ' + v + ' ') > -1; };
     return tiles.filter(function (t) { return has(t, 's', state.s) && has(t, 'c', state.c); })[0] ||
-           tiles.filter(function (t) { return has(t, 'def', state.s); })[0] || null;
+           tiles.filter(function (t) { return has(t, 'def', state.s); })[0] || hero.querySelector('.sl3-gen');
+  }
+  function show(nx) {
+    if (!nx || nx === cur) return;
+    var prev = cur; cur = nx;
+    if (prev && !reduce) {
+      nx.classList.add('now'); nx.classList.remove('out'); void nx.offsetWidth; nx.classList.remove('now');
+      prev.classList.remove('on'); prev.classList.add('out');
+      setTimeout(function () { if (prev !== cur) { prev.classList.add('now'); prev.classList.remove('out'); void prev.offsetWidth; prev.classList.remove('now'); } }, 900);
+    } else if (prev) prev.classList.remove('on');
+    nx.classList.add('on');
+    tiles.forEach(function (t) { t.setAttribute('aria-hidden', t === nx ? 'false' : 'true'); });
   }
   function render() {
     setWord('s', state.s); setWord('c', state.c);
-    picked = match(); focusTile(picked);
+    var t = match();
+    if (!t) { go(idx); return; }
+    show(t);
+    var gen = t.classList.contains('sl3-gen');
+    capName.textContent = t.dataset.name;
+    capDesc.textContent = gen ? (state.c === 'other' ? D.odesc : D.genDesc.replace('{s}', cap1(D.serv[state.s])).replace('{c}', D.sect[state.c] || '')) : t.dataset.desc;
+    cap.href = t.getAttribute('href');
+    if (gen) t.querySelector('.gen3-s').textContent = cap1(D.serv[state.s]) + ' ' + D.mid + ' ' + (state.c === 'other' || state.c === 'any' ? D.other : D.sect[state.c]);
   }
-  tiles.forEach(function (t) {
-    t.addEventListener('mouseenter', function () { if (isTouch()) return; clearTimeout(hoverT); focusTile(t); });
-    t.addEventListener('mouseleave', function () { if (isTouch()) return; hoverT = setTimeout(function () { focusTile(picked); }, 60); });
-    t.addEventListener('focus', function () { if (!isTouch()) focusTile(t); });
-    t.addEventListener('click', function (e) {
-      if (isTouch() && !t.classList.contains('focus')) { e.preventDefault(); focusTile(t); }
-    });
-  });
-  document.addEventListener('click', function (e) { if (isTouch() && !e.target.closest('.tl') && !e.target.closest('.picker') && !e.target.closest('.word')) focusTile(picked); });
+  function go(i) { idx = (i + D.reel.length) % D.reel.length; state.s = D.reel[idx][0]; state.c = D.reel[idx][1]; render(); }
+  function stop() { if (timer) clearInterval(timer); timer = null; }
+  function start() { stop(); if (!reduce) timer = setInterval(function () { go(idx + 1); }, 3800); }
+  function resumeLater() { if (resumeT) clearTimeout(resumeT); resumeT = setTimeout(function () { if (!openW) start(); }, 9000); }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else if (!openW) start(); });
   function fitMocks() {
     hero.querySelectorAll('.tl-mock').forEach(function (m) {
-      var c = m.firstElementChild; if (!c) return;
-      c.style.left = '50%'; c.style.top = '50%';
+      var c = m.firstElementChild; if (!c || !m.clientWidth) return;
       c.style.transform = 'translate(-50%, -50%)';
       var k = Math.min(m.clientWidth * .86 / c.offsetWidth, m.clientHeight * .9 / c.offsetHeight, 1);
       c.style.transform = 'translate(-50%, -50%) scale(' + k.toFixed(3) + ')';
     });
   }
   fitMocks(); window.addEventListener('resize', fitMocks);
-  render();
+  render(); start();
 })();
 
 // Maatwerk: quote form opens the mail app with everything filled in; service cards preselect a chip.
