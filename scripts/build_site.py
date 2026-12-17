@@ -816,19 +816,34 @@ def custom(lang):
 
     def visual(k, img):
         if img:
-            return f'<div class="sv-img"><img src="{r}images/clients/{img}" alt="" loading="lazy"></div>'
-        inner = {
-            "shop": site_mock(), "software": f'<div style="width:100%">{dash_mock(lang)}</div>', "auto": call_mock(lang, "Jouw zaak" if nl else "Your business", r),
-            "brand": ('<div class="kit"><div class="kit-type"><span class="aa">Aa</span><span class="kit-l">Display · Body</span></div>'
-                      '<div class="kit-sw"><i style="background:#0b0b0c"></i><i style="background:#f4efe6"></i><i style="background:#c9a45c"></i><i style="background:#d6ff7a"></i><i style="background:#2f4a3a"></i></div></div>'),
-        }[k]
-        bg = {"shop": "var(--neon)", "software": "#e9e8e3", "auto": "var(--ink)", "brand": "#2b2b2e"}[k]
-        return f'<div class="sv-img sv-mock" style="background:{bg}"><div class="sv-in">{inner}</div></div>'
+            pos = ' style="object-position:left top"' if img.startswith("dash") else ""
+            return f'<div class="pg-img"><img src="{r}images/clients/{img}" alt=""{pos} loading="lazy"></div>'
+        if k == "shop":
+            prods = "".join(f'<div class="ps-p"><i style="background:{c}"></i><b>{n}</b><span>{pr}</span></div>' for c, n, pr in
+                            [("#d9cdb8", "Linnen blouse", "€ 79"), ("#2f4a3a", "Wollen jas", "€ 189"), ("#c9a45c", "Leren tas", "€ 129")])
+            inner = (f'<div class="ps"><div class="ps-bar"><b>MAISON</b><span>{"Winkelmand (2)" if nl else "Cart (2)"}</span></div>'
+                     f'<div class="ps-grid">{prods}</div><div class="ps-btn">{"Afrekenen met iDEAL" if nl else "Check out with iDEAL"}</div></div>')
+            return f'<div class="pg-img pg-mock" style="background:#efe9df">{inner}</div>'
+        if k == "brand":
+            return ('<div class="pg-img pg-mock pg-brand"><span class="pb-aa">Aa</span><div class="pb-sw">'
+                    '<i style="background:#f4efe6"></i><i style="background:#c9a45c"></i><i style="background:#d6ff7a"></i><i style="background:#2f4a3a"></i></div>'
+                    '<span class="pb-l">Logo · Kleur · Typografie</span></div>')
+        if k == "software":
+            rows = "".join(f'<div class="pa-r"><i></i><div><b>{t}</b><span>{d}</span></div><em>{st}</em></div>' for t, d, st in
+                           ([("Afspraak bevestigd", "Vandaag 14:30", "Nieuw"), ("Factuur betaald", "€ 245,00", "Klaar"), ("Offerte verstuurd", "Klant De Linde", "Open")] if nl else
+                            [("Appointment confirmed", "Today 14:30", "New"), ("Invoice paid", "€245.00", "Done"), ("Quote sent", "Client De Linde", "Open")]))
+            inner = f'<div class="pa"><div class="pa-top"><b>{"Klantportaal" if nl else "Client portal"}</b><span></span></div>{rows}</div>'
+            return f'<div class="pg-img pg-mock" style="background:var(--neon)">{inner}</div>'
+        if k == "auto":
+            nodes = (["Kassa", "OnePlume", "Boekhouding"] if nl else ["Till", "OnePlume", "Accounting"])
+            return (f'<div class="pg-img pg-mock pg-flow"><div class="pf"><span>{nodes[0]}</span><i></i><span class="hub">{nodes[1]}</span><i></i><span>{nodes[2]}</span></div>'
+                    f'<div class="pf pf2"><span>{"Agenda" if nl else "Calendar"}</span><i></i><span>{"Mail" if nl else "Email"}</span><i></i><span>{"Stempelkaart" if nl else "Stamp card"}</span></div></div>')
+        return '<div class="pg-img"></div>'
 
+    tag = "Offerte aanvragen" if nl else "Request a quote"
     cards = "".join(
-        f'<article class="sv" id="{k}">{visual(k, img)}<div class="sv-txt"><h3>{escape(t)}</h3><p>{escape(d)}</p>'
-        f'<ul>{"".join(f"<li>{escape(x)}</li>" for x in bl)}</ul>'
-        f'<a class="sv-link" href="#offerte" data-want="{k}">{"Offerte voor" if nl else "Quote for"} {escape(t.lower() if nl else t.lower())} {ARROW}</a></div></article>'
+        f'<a class="pg" id="{k}" href="#offerte" data-want="{k}">{visual(k, img)}<h3>{escape(t)}</h3><p>{escape(d)}</p>'
+        f'<span class="pg-tags">{"".join(f"<span>{escape(x)}</span>" for x in bl[:3])}</span></a>'
         for k, t, d, bl, img in items)
     wk = "".join(f'<figure class="wk"><div class="wk-img"><img src="{r}images/clients/{i}" alt="{escape(n)}" loading="lazy"></div><figcaption><b>{escape(n)}</b><span>{escape(m)}</span></figcaption></figure>' for i, n, m in work)
     hw = "".join(f'<div class="card"><div class="step-n">{i}</div><h3>{a}</h3><p>{b}</p></div>' for i, (a, b) in enumerate(how, 1))
@@ -856,7 +871,7 @@ def custom(lang):
   <h1 class="h-l" style="max-width:15ch">{h1}</h1><p class="lead">{lead}</p>
   <div class="hero-row"><a class="btn" href="#offerte">{b1} {ARROW}</a><a class="btn btn-line" href="#wat">{b2}</a></div>
 </div></section>
-<section id="wat" class="sec" style="padding-top:clamp(24px,3vw,40px)"><div class="wrap"><h2 class="h-m" style="margin-bottom:30px">{what_h}</h2><div class="svs">{cards}</div></div></section>
+<section id="wat" class="dark-sec"><div class="wrap"><h2 class="h-m" style="margin-bottom:34px">{what_h}</h2><div class="pgs">{cards}</div></div></section>
 <section class="sec soft"><div class="wrap"><h2 class="h-m" style="margin-bottom:30px">{work_h}</h2><div class="wks">{wk}</div></div></section>
 <section class="sec"><div class="wrap"><h2 class="h-m" style="margin-bottom:36px">{how_h}</h2>
   <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">{hw}</div></div></section>
