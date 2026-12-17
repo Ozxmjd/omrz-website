@@ -626,3 +626,19 @@ html.pk-open { overflow: hidden; }
   .shot-img { top: 50% !important; height: auto !important; border-radius: 8px !important; }
 }
 @media (prefers-reduced-motion: reduce) { .hero2 .slide.on, .hero2 .slide.out { transition: none; } }
+
+/* Bar at the top (same size everywhere), letters flip when a word changes */
+.hero2 .filter { top: clamp(16px, 3vh, 28px) !important; transform: translateX(-50%) !important; }
+.shot-img { top: calc(clamp(16px, 3vh, 28px) + 96px) !important; height: calc(100% - clamp(16px, 3vh, 28px) - 96px) !important; border-radius: 10px 10px 0 0 !important; }
+@media (max-width: 760px) {
+  .hero2 .filter { top: 14px !important; }
+  .shot-img { top: 55% !important; height: auto !important; border-radius: 8px !important; }
+}
+.word-t { perspective: 400px; display: inline-flex; }
+.word-t .ch { display: inline-block; white-space: pre; backface-visibility: hidden; transform-origin: 50% 50% -.4em; }
+.word-t .ch.in { animation: chIn .5s cubic-bezier(.2, .8, .2, 1) both; }
+.word-t .ch.out { animation: chOut .28s cubic-bezier(.6, 0, .8, .4) both; }
+@keyframes chIn { from { transform: rotateX(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes chOut { from { transform: none; opacity: 1; } to { transform: rotateX(90deg); opacity: 0; } }
+.hero2 .filter .word-t.leave, .hero2 .filter .word-t.enter { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .word-t .ch.in, .word-t .ch.out { animation: none; } }

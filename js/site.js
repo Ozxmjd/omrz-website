@@ -243,12 +243,27 @@
   words.c.addEventListener('click', function () { open('c'); });
 
   // ---- slides
+  function letters(t, text, cls) {
+    t.innerHTML = '';
+    Array.prototype.forEach.call(text, function (c, i) {
+      var sp = document.createElement('span');
+      sp.className = 'ch' + (cls ? ' ' + cls : '');
+      sp.textContent = c;
+      if (cls) sp.style.animationDelay = (i * 22) + 'ms';
+      t.appendChild(sp);
+    });
+    t.setAttribute('aria-label', text);
+  }
   function setWord(w, v) {
     var t = words[w].querySelector('.word-t');
     var lab = label(w, v);
-    if (t.textContent === lab) return;
-    t.classList.add('leave');
-    setTimeout(function () { t.textContent = lab; t.classList.remove('leave'); t.classList.add('enter'); void t.offsetWidth; t.classList.remove('enter'); }, 220);
+    if ((t.getAttribute('aria-label') || t.textContent) === lab) return;
+    if (reduce) { t.textContent = lab; t.setAttribute('aria-label', lab); return; }
+    var old = t.getAttribute('aria-label') || t.textContent;
+    letters(t, old, 'out');
+    var outTime = 280 + Math.min(old.length, 24) * 22;
+    clearTimeout(t._tm);
+    t._tm = setTimeout(function () { letters(t, lab, 'in'); }, outTime);
   }
   function render() {
     setWord('s', state.s); setWord('c', state.c);
