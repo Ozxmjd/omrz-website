@@ -113,6 +113,63 @@ def band(lang, r=""):
             f'<div class="marquee"><div class="marquee-track">{items * 4}</div></div></div></section>')
 
 
+# ---------------------------------------------------------------- hero showreel
+SERVICES = [  # key, nl, en, fallback style
+    ("loyalty", "stempelkaarten", "loyalty cards", "ink"), ("gift", "cadeaubonnen", "gift cards", "ink"),
+    ("ai", "AI-klantenservice", "AI customer service", "ink"), ("voice", "stemagents", "voice agents", "ink"),
+    ("web", "websites", "websites", "neon"), ("shop", "webshops", "online shops", "neon"),
+    ("software", "software", "software", "ink"), ("dash", "dashboards", "dashboards", "ink"),
+    ("brand", "merkidentiteit", "brand identity", "neon"), ("auto", "automatisering", "automation", "ink"),
+]
+SECTORS = [
+    ("cafes", "cafés", "cafés"), ("deli", "delicatessen", "delis"), ("tea", "theemerken", "tea brands"),
+    ("bubble", "bubble tea", "bubble tea shops"), ("food", "restaurants", "restaurants"),
+    ("nails", "nagelstudio's", "nail studios"), ("beauty", "fashion & beauty", "fashion & beauty"),
+    ("salons", "kappers & salons", "hair & beauty salons"), ("retail", "winkels", "shops"),
+    ("owners", "ondernemers", "business owners"), ("chains", "ketens", "chains"),
+]
+# photo per sector, and per exact service+sector (wins). value: (file, client key)
+PH_SECTOR = {"cafes": ("suki-bar.jpg", "suki"), "deli": ("casa-focaccia.jpg", "casa"),
+             "tea": ("exc-teapot.jpg", "exc"), "bubble": ("cutea-drink.jpg", "cutea")}
+PH_PAIR = {"loyalty|deli": ("casa-pass.jpg", "casa"), "gift|cafes": ("suki-box.jpg", "suki"),
+           "gift|tea": ("exc-scoop.jpg", "exc")}
+REEL = [("loyalty", "cafes"), ("loyalty", "deli"), ("web", "nails"), ("loyalty", "tea"),
+        ("brand", "beauty"), ("gift", "bubble"), ("software", "owners")]
+CITY = {"casa": "Amsterdam"}
+
+
+def showreel(lang, r):
+    import json
+    li = 1 if lang == "nl" else 2
+    serv = {k: v[li] for k, *v in [(s[0], s[0], s[1], s[2]) for s in SERVICES]}
+    style = {s[0]: s[3] for s in SERVICES}
+    sect = {s[0]: s[li] for s in SECTORS}
+    def ph(d):
+        return {k: {"src": f"{r}images/clients/{f}", "client": CLIENTS[c]["name"] if c != "casa" else "Casa di David",
+                    "city": CITY.get(c, ""), "href": href(lang, "work", "#" + c)} for k, (f, c) in d.items()}
+    data = {"serv": serv, "sect": sect, "style": style, "sector": ph(PH_SECTOR), "pair": ph(PH_PAIR), "reel": REEL,
+            "pause": "Pauzeer" if lang == "nl" else "Pause", "play": "Afspelen" if lang == "nl" else "Play"}
+    s0, c0 = REEL[0]
+    first = PH_SECTOR[c0]
+    lead_in, mid = ("Wij maken", "voor") if lang == "nl" else ("We make", "for")
+    opts_s = "".join(f'<li role="option" data-v="{k}" aria-selected="{"true" if k == s0 else "false"}">{escape(serv[k])}</li>' for k, *_ in SERVICES)
+    opts_c = "".join(f'<li role="option" data-v="{k}" aria-selected="{"true" if k == c0 else "false"}">{escape(sect[k])}</li>' for k, *_ in SECTORS)
+    lab_s, lab_c = ("Kies wat we maken", "Kies voor wie") if lang == "nl" else ("Choose what we make", "Choose who for")
+    caret = '<svg class="caret" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    return f'''<section class="reel" id="reel" data-style="photo">
+  <div class="reel-bg" aria-hidden="true"><img class="reel-img on" src="{r}images/clients/{first[0]}" alt=""><img class="reel-img" alt=""></div>
+  <div class="reel-in wrap">
+    <h1 class="reel-h"><span class="reel-fixed">{lead_in}</span>
+      <span class="pick"><button type="button" class="word" aria-haspopup="listbox" aria-expanded="false" aria-label="{lab_s}" data-pick="s"><span class="word-t">{escape(serv[s0])}</span>{caret}</button><ul class="menu" role="listbox" aria-label="{lab_s}" data-pick="s" hidden>{opts_s}</ul></span>
+      <span class="reel-fixed">{mid}</span>
+      <span class="pick"><button type="button" class="word" aria-haspopup="listbox" aria-expanded="false" aria-label="{lab_c}" data-pick="c"><span class="word-t">{escape(sect[c0])}</span>{caret}</button><ul class="menu" role="listbox" aria-label="{lab_c}" data-pick="c" hidden>{opts_c}</ul></span><span class="reel-dot">.</span></h1>
+    <div class="reel-foot"><button type="button" class="reel-play" id="reelPlay" aria-label="{data["pause"]}"><span class="ico-pause"></span></button>
+      <a class="reel-credit" id="reelCredit" href="{href(lang, "work", "#suki")}">Suki Matcha Club</a></div>
+  </div>
+  <script type="application/json" id="reelData">{json.dumps(data, ensure_ascii=False)}</script>
+</section>'''
+
+
 # ---------------------------------------------------------------- mocks
 def pass_mock(name="Kofi", color="#1d3b2a", reward="Gratis cappuccino", done=6, total=10, lang="nl", new=True):
     lbl_reward = "Beloning" if lang == "nl" else "Reward"
@@ -273,8 +330,7 @@ def home(lang):
     r = root(lang)
     if lang == "nl":
         h1 = "De tools achter goede zaken."
-        lead = ("OnePlume bouwt digitale stempelkaarten en cadeaubonnen, AI-medewerkers die de telefoon opnemen en websites en software op maat. "
-                "Voor cafés, delis, salons en winkels.")
+        lead = "OnePlume is een studio uit Leiden. We bouwen stempelkaarten, AI-klantenservice, websites, merkidentiteit en software waarmee ondernemers groeien."
         b1, b2, note = "Neem contact op", "Bekijk onze klanten", "Uit Leiden, voor heel Nederland."
         rows = [
             ("stamp", "Stempelkaart", "Stempelkaart en cadeaubonnen in Apple en Google Wallet. Klanten sparen zonder app.", "Vanaf €34,99 p/m", wp("suki", lang, r)),
@@ -290,8 +346,7 @@ def home(lang):
         pr_h, pr_p, pr_b = "Heldere prijzen.", "De stempelkaart begint bij €34,99 per maand en is maandelijks opzegbaar. Jaarlijks betalen bespaart tot 17%. Maatwerk en AI-agents prijzen we per project.", "Bekijk de pakketten"
     else:
         h1 = "The tools behind good businesses."
-        lead = ("OnePlume builds digital stamp cards and gift cards, AI staff that answer the phone, and custom websites and software. "
-                "For cafés, delis, salons and shops.")
+        lead = "OnePlume is a studio from Leiden. We build loyalty cards, AI customer service, websites, brand identities and software that help businesses grow."
         b1, b2, note = "Get in touch", "See our clients", "From Leiden, for all of the Netherlands."
         rows = [
             ("stamp", "Stamp card", "Stamp cards and gift cards in Apple and Google Wallet. Customers collect without an app.", "From €34.99 / month", wp("suki", lang, r)),
@@ -316,11 +371,10 @@ def home(lang):
                  f'<div class="case-cap"><div><h3>{escape(CLIENTS[k]["short"])}</h3><p>{escape(CLIENTS[k]["reward"])} · {CLIENTS[k]["total"]} {"stempels" if lang == "nl" else "stamps"}</p></div></div></a>'
                  for k, f in photos)
 
-    body = f'''<section class="hero"><div class="wrap hero-grid">
-  <div><h1 class="h-xl">{h1}</h1>
-  <p class="lead">{lead}</p>
-  <div class="hero-row"><a class="btn" href="{href(lang, "contact")}">{b1} {ARROW}</a><a class="btn btn-line" href="{href(lang, "work")}">{b2}</a><span class="hero-note">{note}</span></div></div>
-  {phone(lang, r)}
+    body = f'''{showreel(lang, r)}
+<section class="intro"><div class="wrap intro-in">
+  <p class="intro-lead">{lead}</p>
+  <div class="hero-row" style="margin:0"><a class="btn" href="{href(lang, "contact")}">{b1} {ARROW}</a><a class="btn btn-line" href="{href(lang, "work")}">{b2}</a></div>
 </div></section>
 {band(lang, r)}
 <section id="tools" class="sec-tight"><div class="wrap"><div class="index">{ix}</div></div></section>
@@ -445,7 +499,7 @@ def stamp(lang):
     body = f'''<section class="hero"><div class="wrap split">
   <div><h1 class="h-l">{h1}</h1><p class="lead">{lead}</p>
   <div class="hero-row"><a class="btn" href="#prijzen">{b1} {ARROW}</a><a class="btn btn-line" href="#hoe">{b2}</a></div></div>
-  <figure class="panel" style="min-height:560px"><div class="panel-center">{wp("casa", lang, r)}</div></figure>
+  {phone(lang, r)}
 </div></section>
 <section id="hoe" class="sec" style="padding-top:clamp(40px,5vw,72px)"><div class="wrap">
   <h2 class="h-m" style="margin-bottom:36px">{steps_h}</h2>
@@ -524,9 +578,10 @@ def agents(lang):
 
 def custom(lang):
     if lang == "nl":
-        h1, lead = "Gebouwd rond hoe jij werkt.", "Websites, dashboards, koppelingen en software op maat. Voor zaken die meer nodig hebben dan een standaardpakket."
+        h1, lead = "Gebouwd rond hoe jij werkt.", "Websites, merkidentiteit, dashboards, koppelingen en software op maat. Voor zaken die meer nodig hebben dan een standaardpakket."
         b1 = "Vraag een offerte aan"
         items = [("Websites", "Snelle, verzorgde websites die passen bij je merk en goed vindbaar zijn. Voor websites werken we onder de naam PlumeStudio.", ("plumestudio.eu", "https://plumestudio.eu")),
+                 ("Merkidentiteit", "Een logo, kleuren, typografie en uitstraling die kloppen, van je gevel tot je stempelkaart.", None),
                  ("Dashboards", "Al je cijfers op één scherm: omzet, klanten, reserveringen of voorraad. Live en overzichtelijk.", None),
                  ("Software op maat", "Interne tools, klantportalen en apps die precies doen wat jouw zaak nodig heeft.", None),
                  ("Koppelingen en automatisering", "Systemen die met elkaar praten, zodat jij minder overtypt en minder mist.", None)]
@@ -537,9 +592,10 @@ def custom(lang):
                ("Live en onderhoud", "We zetten het live en blijven beschikbaar voor updates en vragen.")]
         title, desc = "Websites, software en dashboards op maat · OnePlume", "Websites, dashboards, koppelingen en software op maat voor ondernemers. Vaste prijs, heldere planning."
     else:
-        h1, lead = "Built around how you work.", "Websites, dashboards, integrations and custom software. For businesses that need more than an off-the-shelf package."
+        h1, lead = "Built around how you work.", "Websites, brand identity, dashboards, integrations and custom software. For businesses that need more than an off-the-shelf package."
         b1 = "Request a quote"
         items = [("Websites", "Fast, polished websites that fit your brand and are easy to find. Our website work runs under the name PlumeStudio.", ("plumestudio.eu", "https://plumestudio.eu")),
+                 ("Brand identity", "A logo, colours, typography and look that fit, from your shopfront to your stamp card.", None),
                  ("Dashboards", "All your numbers on one screen: revenue, customers, bookings or stock. Live and clear.", None),
                  ("Custom software", "Internal tools, customer portals and apps that do exactly what your business needs.", None),
                  ("Integrations and automation", "Systems that talk to each other, so you retype less and miss less.", None)]
