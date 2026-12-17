@@ -589,3 +589,14 @@ html.pk-open { overflow: hidden; }
 .pk-w:hover { color: var(--ink); }
 @media (max-width: 760px) { .pk-close { width: 50px; height: 50px; } .pk-panel { max-height: calc(100svh - 110px); } }
 @media (prefers-reduced-motion: reduce) { .picker, .pk-panel { transition: none; } }
+
+/* Website design slides: the whole design shown, blurred copy behind it */
+.slide.shot { background: #111; overflow: hidden; }
+.shot-bg { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(28px) brightness(.7) saturate(1.1); }
+.shot-img { position: absolute; left: 50%; top: clamp(20px, 4.5vh, 44px); height: calc(100% - clamp(20px, 4.5vh, 44px)); width: auto; max-width: calc(100% - 40px); transform: translateX(-50%); object-fit: cover; object-position: top; border-radius: 12px 12px 0 0; box-shadow: 0 30px 90px rgba(0, 0, 0, .5); }
+.hero2.bar-top .filter { top: 20%; }
+@media (max-width: 760px) {
+  .shot-img { top: 50%; height: auto; width: calc(100% - 28px); max-width: none; transform: translate(-50%, -50%); border-radius: 10px; }
+  .hero2.bar-top .filter { top: 16px; }
+}
+@media (min-width: 761px) and (max-width: 1080px) { .hero2.bar-top .filter { top: 20px; } }

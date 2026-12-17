@@ -267,7 +267,15 @@ SERVICE_AUD = {
 }
 SECTOR_CLIENT = {"cafes": "suki", "matcha": "suki", "delis": "casa", "thee": "exc"}
 CLIENT_SERVICES = ["loyalty"]  # their real work with us: stamp cards only
-REEL = [("loyalty", "cafes"), ("web", "nagels"), ("loyalty", "delis"), ("brand", "beauty"), ("loyalty", "thee"), ("software", "schoonmaak")]
+WEB_WORK = {  # website designs shown for websites + audience
+ "bouw": dict(key="w-arland", img="web-arland.jpg", name="Arland Group",
+              desc={"nl": "Website voor een bouwbedrijf. Krachtig, helder en gebouwd om projecten te laten zien.",
+                    "en": "Website for a construction company. Bold, clear and built to show off projects."}),
+ "advocaten": dict(key="w-vdberg", img="web-vdberg.jpg", name="Van der Berg Advocaten",
+                   desc={"nl": "Website voor een advocatenkantoor. Rustig, chique en gericht op vertrouwen.",
+                         "en": "Website for a law firm. Calm, refined and built on trust."}),
+}
+REEL = [("loyalty", "cafes"), ("web", "bouw"), ("loyalty", "delis"), ("web", "advocaten"), ("loyalty", "thee"), ("brand", "beauty"), ("software", "schoonmaak")]
 
 
 def showreel(lang, r):
@@ -285,6 +293,7 @@ def showreel(lang, r):
     lab_s, lab_c = ("Kies wat we maken", "Kies voor wie") if lang == "nl" else ("Choose what we make", "Choose who for")
     lead_in, mid = ("Wij maken", "voor") if lang == "nl" else ("We make", "for")
     data = {"serv": serv, "sect": sect, "mock": mock, "client": SECTOR_CLIENT, "clientServ": CLIENT_SERVICES, "caps": caps, "reel": REEL,
+            "web": {k: {"key": v["key"], "name": v["name"], "desc": v["desc"][lang]} for k, v in WEB_WORK.items()},
             "aud": SERVICE_AUD, "close": "Sluiten" if lang == "nl" else "Close", "labS": lab_s, "labC": lab_c,
             "lead": lead_in, "mid": mid, "other": other, "otherLabel": "Anders" if lang == "nl" else "Other",
             "search": "Zoek je branche" if lang == "nl" else "Search your industry",
@@ -302,6 +311,9 @@ def showreel(lang, r):
         panes = "".join(pane_html(p, r, lang) for p in SLIDES[k]["panes"])
         slides += f'<div class="slide{" on" if i == 0 else ""}" data-key="{k}"><div class="panes">{panes}</div></div>'
     slides += "".join(gen_slide(k, lang, r) for k in GEN)
+    for v in WEB_WORK.values():
+        slides += (f'<div class="slide shot" data-key="{v["key"]}" data-bar="top"><img class="shot-bg" src="{r}images/clients/{v["img"]}" alt="" loading="lazy">'
+                   f'<img class="shot-img" src="{r}images/clients/{v["img"]}" alt="{escape(v["name"])}" loading="lazy"></div>')
     h1 = "OnePlume: stempelkaarten, AI-klantenservice, websites, merkidentiteit en software" if lang == "nl" else "OnePlume: loyalty cards, AI customer service, websites, brand identity and software"
     return f'''<section class="hero2" id="reel" aria-roledescription="carousel">
   <h1 class="sr-only">{h1}</h1>

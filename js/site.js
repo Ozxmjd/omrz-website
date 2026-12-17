@@ -253,7 +253,11 @@
   function render() {
     setWord('s', state.s); setWord('c', state.c);
     var client = (D.clientServ.indexOf(state.s) > -1) ? D.client[state.c] : null;
-    var key = client || ('g-' + (D.mock[state.s] || 'site'));
+    var web = (state.s === 'web' && D.web[state.c]) ? D.web[state.c] : null;
+    var key = client || (web && web.key) || ('g-' + (D.mock[state.s] || 'site'));
+    var barTop = false;
+    slides.forEach(function (sl) { if (sl.dataset.key === key && sl.dataset.bar === 'top') barTop = true; });
+    hero.classList.toggle('bar-top', barTop);
     slides.forEach(function (sl) {
       var on = sl.dataset.key === key;
       sl.classList.toggle('on', on);
@@ -262,6 +266,8 @@
     });
     if (client) {
       var c = D.caps[client]; capName.textContent = c.name; capDesc.textContent = c.desc; cap.href = c.href;
+    } else if (web) {
+      capName.textContent = web.name; capDesc.textContent = web.desc; cap.href = D.contact;
     } else {
       capName.textContent = D.made;
       capDesc.textContent = state.c === 'other' ? D.odesc : D.gdesc.replace('{s}', cap1(D.serv[state.s])).replace('{c}', D.sect[state.c]);
