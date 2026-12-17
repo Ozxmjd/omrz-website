@@ -179,10 +179,10 @@ SLIDES = {  # client slides: three panes each (file or ("brand", key)), focus pe
  "suki": dict(s="loyalty", c="cafes", panes=["suki-field.jpg", "suki-cup.jpg", "suki-bar.jpg"],
               desc={"nl": "Digitale stempelkaart in de Wallet. Elke stempel is een matchaglas in hun eigen bonsaiboom.",
                     "en": "A digital stamp card in the Wallet. Every stamp is a matcha glass in their own bonsai tree."}),
- "casa": dict(s="loyalty", c="deli", panes=["casa-focaccia.jpg", "casa-pass.jpg", ("brand", "casa")],
+ "casa": dict(s="loyalty", c="deli", panes=["casa-pass.jpg", "casa-focaccia.jpg", ("brand", "casa")],
               desc={"nl": "Stempelkaart voor de Italiaanse deli aan de Singel. Tien stempels, één gratis focaccia.",
                     "en": "Stamp card for the Italian deli on the Singel. Ten stamps, one free focaccia."}),
- "exc": dict(s="loyalty", c="tea", panes=["exc-teapot.jpg", "exc-scoop.jpg", ("brand", "exc")],
+ "exc": dict(s="loyalty", c="tea", panes=["exc-scoop.jpg", "exc-teapot.jpg", ("brand", "exc")],
              desc={"nl": "Een rustige, chique stempelkaart in salie en wit, met hun eigen embleem als stempel.",
                    "en": "A calm, elegant stamp card in sage and white, with their own emblem as the stamp."}),
 }
