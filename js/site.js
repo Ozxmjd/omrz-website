@@ -307,6 +307,7 @@
   function start() { stop(); if (!reduce) timer = setInterval(function () { go(idx + 1); }, 3800); }
   function resumeLater() { if (resumeT) clearTimeout(resumeT); resumeT = setTimeout(function () { if (!openW) start(); }, 9000); }
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else if (!openW) start(); });
+  (function () { var c = []; D.reel.forEach(function (r, i) { if (r[0] !== 'web') c.push(i); }); var k = c[Math.floor(Math.random() * c.length)] || 0; idx = k; state.s = D.reel[k][0]; state.c = D.reel[k][1]; })();
   render(); start();
 })();
 

@@ -176,13 +176,13 @@ def generic_board(lang, r):
 
 
 SLIDES = {  # client slides: three panes each (file or ("brand", key)), focus per file
- "suki": dict(s="loyalty", c="cafes", panes=["suki-field.jpg", "suki-cup.jpg", "suki-bar.jpg"],
+ "suki": dict(s="loyalty", c="cafes", panes=["suki-cup.jpg", ("mock", "call"), ("shot", "dash-helder.jpg")],
               desc={"nl": "Digitale stempelkaart in de Wallet. Elke stempel is een matchaglas in hun eigen bonsaiboom.",
                     "en": "A digital stamp card in the Wallet. Every stamp is a matcha glass in their own bonsai tree."}),
- "casa": dict(s="loyalty", c="deli", panes=["casa-pass.jpg", "casa-focaccia.jpg", ("brand", "casa")],
+ "casa": dict(s="loyalty", c="deli", panes=["casa-pass.jpg", ("mock", "kit"), "casa-focaccia.jpg"],
               desc={"nl": "Stempelkaart voor de Italiaanse deli aan de Singel. Tien stempels, één gratis focaccia.",
                     "en": "Stamp card for the Italian deli on the Singel. Ten stamps, one free focaccia."}),
- "exc": dict(s="loyalty", c="tea", panes=["exc-scoop.jpg", "exc-teapot.jpg", ("brand", "exc")],
+ "exc": dict(s="loyalty", c="tea", panes=["exc-teapot.jpg", ("mock", "site"), ("brand", "exc")],
              desc={"nl": "Een rustige, chique stempelkaart in salie en wit, met hun eigen embleem als stempel.",
                    "en": "A calm, elegant stamp card in sage and white, with their own emblem as the stamp."}),
 }
@@ -193,6 +193,16 @@ REEL = [("loyalty", "cafes"), ("web", "nails"), ("loyalty", "deli"), ("brand", "
 
 
 def pane_html(p, r, lang):
+    if isinstance(p, tuple) and p[0] == "shot":
+        return f'<div class="pane pane-shot"><img src="{r}images/clients/{p[1]}" alt="" loading="lazy" decoding="async"></div>'
+    if isinstance(p, tuple) and p[0] == "mock":
+        if p[1] == "call":
+            return f'<div class="pane gpane" style="background:var(--ink)"><div class="gp-in">{call_mock(lang, "Jouw zaak" if lang == "nl" else "Your business", r)}</div></div>'
+        if p[1] == "site":
+            return f'<div class="pane gpane" style="background:var(--neon)"><div class="gp-in"><div style="width:100%">{site_mock()}</div></div></div>'
+        kit = ('<div class="kit"><div class="kit-type"><span class="aa">Aa</span><span class="kit-l">Display · Body</span></div>'
+               '<div class="kit-sw"><i style="background:#0b0b0c"></i><i style="background:#f4efe6"></i><i style="background:#c9a45c"></i><i style="background:#d6ff7a"></i><i style="background:#2f4a3a"></i></div></div>')
+        return f'<div class="pane gpane" style="background:#2b2b2e"><div class="gp-in">{kit}</div></div>'
     if isinstance(p, tuple):
         c, b = CLIENTS[p[1]], BOARDS[p[1]]
         return (f'<div class="pane pane-brand" style="background:{b["brand_bg"]};color:{b["brand_fg"]}">'
@@ -507,13 +517,13 @@ def home(lang):
         lead = "OnePlume is een studio uit Leiden. We bouwen stempelkaarten, AI-klantenservice, websites, merkidentiteit en software waarmee ondernemers groeien."
         b1, b2, note = "Neem contact op", "Bekijk onze klanten", "Uit Leiden, voor heel Nederland."
         rows = [
-            ("stamp", "Stempelkaart", "Een digitale stempelkaart en cadeaubonnen in Apple en Google Wallet. Klanten sparen zonder app en komen vaker terug.", "Vanaf €34,99 p/m", wp("suki", lang, r)),
+            ("stamp", "Stempelkaart", "Een digitale stempelkaart en cadeaubonnen in Apple en Google Wallet. Klanten sparen zonder app en komen vaker terug.", "Vanaf €34,99 p/m", wp("casa", lang, r)),
             ("agents", "AI-agents", "Een AI-medewerker die telefoon, chat en WhatsApp beantwoordt en afspraken inplant. Dag en nacht.", "Nieuw", call_mock(lang, "Jouw zaak", r)),
             ("custom", "Maatwerk", "Websites, webshops, merkidentiteit, dashboards en software. Ontworpen en gebouwd op maat, met een vaste prijs vooraf.", "Offerte", dash_mock(lang)),
         ]
-        rl_h = "Zo spaart Suki Matcha Club."
-        rl_p = ("Bij Suki Matcha Club staat de stempelkaart in de Wallet van elke vaste gast. Elke stempel is een matchaglas in hun eigen bonsaiboom. "
-                "Na zeven glazen is de matcha van het huis.")
+        rl_h = "Zo werkt de stempelkaart."
+        rl_p = ("Elke zaak krijgt een kaart in de eigen stijl: eigen kleuren, eigen stempel, eigen beloning. "
+                "De kaart staat in de Wallet van je vaste gasten, zonder app.")
         steps = [("Scannen aan de toonbank", "Gasten scannen de QR-code bij de kassa. Binnen enkele seconden staat de kaart in Apple of Google Wallet."),
                  ("Sparen bij elk bezoek", "Het team scant de pas. De stempel verschijnt direct op de telefoon van de gast."),
                  ("Belonen en terugzien", "Is de kaart vol, dan krijgt de gast automatisch een melding. De beloning wordt met één scan verzilverd.")]
@@ -524,13 +534,13 @@ def home(lang):
         lead = "OnePlume is a studio from Leiden. We build loyalty cards, AI customer service, websites, brand identities and software that help businesses grow."
         b1, b2, note = "Get in touch", "See our clients", "From Leiden, for all of the Netherlands."
         rows = [
-            ("stamp", "Stamp card", "A digital stamp card and gift cards in Apple and Google Wallet. Customers collect without an app and come back more often.", "From €34.99 / month", wp("suki", lang, r)),
+            ("stamp", "Stamp card", "A digital stamp card and gift cards in Apple and Google Wallet. Customers collect without an app and come back more often.", "From €34.99 / month", wp("casa", lang, r)),
             ("agents", "AI agents", "AI staff that answer your phone, chat and WhatsApp and book appointments. Day and night.", "New", call_mock(lang, "Your business", r)),
             ("custom", "Custom work", "Websites, online shops, brand identity, dashboards and software. Designed and built to measure, with a fixed price up front.", "Quote", dash_mock(lang)),
         ]
-        rl_h = "How Suki Matcha Club rewards regulars."
-        rl_p = ("At Suki Matcha Club, every regular carries the stamp card in their Wallet. Each stamp is a matcha glass in their own bonsai tree. "
-                "After seven glasses, the matcha is on the house.")
+        rl_h = "How the stamp card works."
+        rl_p = ("Every business gets a card in its own style: its own colours, its own stamp, its own reward. "
+                "The card lives in your regulars' Wallet, no app needed.")
         steps = [("Scan at the counter", "Guests scan the QR code at the till. Within seconds the card is in Apple or Google Wallet."),
                  ("Collect on every visit", "The team scans the pass. The stamp appears on the guest's phone right away."),
                  ("Reward and return", "When the card is full, the guest gets a notification automatically. The reward is redeemed with one scan.")]
@@ -542,7 +552,7 @@ def home(lang):
         f'<span class="ix-meta"><p>{d}</p><span class="ix-tag">{tg}</span><span class="ix-arrow">{ARROW}</span></span>'
         f'<span class="ix-peek" aria-hidden="true">{m}</span></a>' for k, n, d, tg, m in rows)
     st = "".join(f'<div><b>{i}</b><span><h3>{a}</h3><p>{b}</p></span></div>' for i, (a, b) in enumerate(steps, 1))
-    photos = [("suki", "suki-bar.jpg"), ("casa", "casa-focaccia.jpg"), ("exc", "exc-teapot.jpg")]
+    photos = [("casa", "casa-focaccia.jpg"), ("exc", "exc-teapot.jpg"), ("suki", "suki-bar.jpg")]
     cs = "".join(f'<a class="case" href="{href(lang, "work", "#" + k)}"><div class="case-img"><img src="{r}images/clients/{f}" alt="{escape(CLIENTS[k]["name"])}" loading="lazy"></div>'
                  f'<div class="case-cap"><div><h3>{escape(CLIENTS[k]["short"])}</h3><p>{escape(CLIENTS[k]["reward"])} · {CLIENTS[k]["total"]} {"stempels" if lang == "nl" else "stamps"}</p></div></div></a>'
                  for k, f in photos)
@@ -551,7 +561,7 @@ def home(lang):
 {band(lang, r)}
 <section id="tools" class="sec-tight"><div class="wrap"><div class="index">{ix}</div></div></section>
 <section id="showcase" class="sec"><div class="wrap real">
-  <div class="real-photo"><img src="{r}images/clients/suki-cup.jpg" alt="Suki Matcha Club" loading="lazy"><div class="real-pass">{wp("suki", lang, r)}</div></div>
+  <div class="pass3">{"".join(f'<div class="p3 p3-{pos}">{wp(k, lang, r)}</div>' for k, pos in (("suki", "casa"), ("casa", "suki"), ("exc", "exc")))}</div>
   <div><h2 class="h-l">{rl_h}</h2><p class="lead">{rl_p}</p><div class="steps-inline">{st}</div></div>
 </div></section>
 <section class="sec" style="padding-top:0"><div class="wrap">

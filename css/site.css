@@ -795,3 +795,37 @@ body { font-size: 17px; }
 /* Calmer contact band */
 .cta { padding: clamp(32px, 4.5vw, 56px) clamp(24px, 4vw, 56px); border-radius: 20px; }
 .cta h2 { font-size: clamp(28px, 3.2vw, 44px); }
+
+/* drie passen naast elkaar, geen enkele klant groot */
+.pass3 { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: center; padding: 48px 28px; background: #f2f2ee; border-radius: 6px; }
+.pass3 .p3 .wp { max-width: none; }
+.pass3 .p3-suki { transform: translateY(-18px); }
+.pass3 .p3-casa, .pass3 .p3-exc { transform: translateY(14px); }
+@media (max-width: 600px) { .pass3 { grid-template-columns: 1fr 1fr; padding: 28px 16px; } .pass3 .p3-exc { display: none; } .pass3 .p3 { transform: none; } }
+.pass3 .p3 { min-width: 0; }
+.pass3 .wp-name { font-size: 13px; } .pass3 .wp-logo { width: 30px; height: 30px; }
+@media (max-width: 600px) { .pass3 .wp-hi { display: none; } }
+/* passen als waaier: groter, overlappend, rustig */
+.pass3 { display: block; height: clamp(420px, 40vw, 520px); padding: 0; overflow: hidden; }
+.pass3 .p3 { position: absolute; top: 50%; left: 50%; width: clamp(190px, 17vw, 240px); }
+.pass3 .p3-casa { transform: translate(-112%, -46%) rotate(-7deg); z-index: 1; }
+.pass3 .p3-suki { transform: translate(-50%, -54%); z-index: 3; }
+.pass3 .p3-exc { transform: translate(12%, -46%) rotate(7deg); z-index: 2; display: block; }
+.pass3 .wp-hi, .pass3 .wp-fields > div:nth-child(2) { display: none; }
+.pass3 .wp-name { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pass3 .wp-logo { width: 34px; height: 34px; }
+@media (max-width: 600px) {
+  .pass3 { height: 360px; }
+  .pass3 .p3 { width: 168px; }
+  .pass3 .p3-casa { transform: translate(-100%, -46%) rotate(-7deg); }
+  .pass3 .p3-exc { display: block; transform: translate(0%, -46%) rotate(7deg); }
+  .pass3 .p3-suki { transform: translate(-50%, -54%); }
+}
+
+/* gemixte slides: werkvoorbeelden naast de klantfoto */
+.hero2 .pane-shot { background: #eceae4; }
+.hero2 .pane-shot img { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+@media (min-width: 601px) {
+  .pass3 .p3-casa { transform: translate(-90%, -46%) rotate(-7deg); }
+  .pass3 .p3-exc { transform: translate(-10%, -46%) rotate(7deg); }
+}
