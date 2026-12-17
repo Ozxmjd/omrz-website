@@ -367,14 +367,24 @@ def showreel(lang, r):
     ]
     gen_name = "Op maat" if nl else "Made to measure"
     slides = ""
+    def ph(f):
+        return f'<div class="pn"><img src="{r}images/clients/{f}" alt="" decoding="async"></div>'
+    def pas(c, bg):
+        return f'<div class="pn pn-pass" style="background:{bg}"><div class="pn-c">{wp(c, lang, r)}</div></div>'
+    PANES = {
+     "sukicup": ph("suki-cup.jpg") + ph("suki-field.jpg") + ph("suki-bar.jpg"),
+     "casapass": ph("casa-pass.jpg") + ph("casa-focaccia.jpg") + pas("casa", "#e9dfc9"),
+     "exctea": ph("exc-teapot.jpg") + ph("exc-scoop.jpg") + pas("exc", "#e5ebe4"),
+    }
     for k, img, sv, sc, df, lk, nm, ds in T:
-        if img == "WALLET":
+        if k in PANES:
+            inner = f'<div class="pns">{PANES[k]}</div>'
+        elif img == "WALLET":
             stack = "".join(f'<div class="ws ws{i}">{wp(c, lang, r)}</div>' for i, c in enumerate(("exc", "casa", "suki")))
             inner = f'<div class="tl-mock"><div class="wstack">{stack}</div></div>'
-        elif img and img.startswith("web-") or img == "dash-helder.jpg":
-            inner = f'<div class="sl-web"><img src="{r}images/clients/{img}" alt="" decoding="async"></div>'
         elif img:
-            inner = f'<img src="{r}images/clients/{img}" alt="" decoding="async">'
+            inner = (f'<img class="sl-bg" src="{r}images/clients/{img}" alt="" decoding="async">'
+                     f'<img class="sl-fg" src="{r}images/clients/{img}" alt="" decoding="async">')
         else:
             inner = f'<div class="tl-mock">{call_mock(lang, "Jouw zaak" if nl else "Your business", r)}</div>'
         slides += (f'<a class="sl3 sl3-{k}" href="{lk}" data-s="{sv}" data-c="{sc}" data-def="{df}" data-name="{escape(nm)}" data-desc="{escape(ds)}" tabindex="-1">{inner}</a>')
